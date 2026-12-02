@@ -1,0 +1,12 @@
+{
+	"minCases":3,
+	"assertRatioTarget":0.8,
+	"harCoverTarget":0.4,
+	"harDir":"har",
+	"weights":{
+		"harDocCover":0.5,
+		"caseScale":0.2,
+		"assertRatio":0.2,
+		"evidence":0.1
+	}
+}

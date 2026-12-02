@@ -1,0 +1,171 @@
+timeStamp,elapsed,label,responseCode,responseMessage,threadName,dataType,success,failureMessage,bytes,sentBytes,grpThreads,allThreads,URL,Latency,IdleTime,Connect
+1796021997285,569,POST_用户登录,200,,TG2_座位查询 2-1,text,true,,455,267,3,10,http://127.0.0.1:8080/api/users/login,568,0,24
+1796021997678,176,POST_用户登录,200,,TG2_座位查询 2-3,text,true,,453,265,3,10,http://127.0.0.1:8080/api/users/login,175,0,1
+1796021997428,426,POST_用户登录,200,,TG2_座位查询 2-2,text,true,,454,267,3,10,http://127.0.0.1:8080/api/users/login,425,0,1
+1796021997926,8,POST_用户登录,200,,TG2_座位查询 2-4,text,true,,455,267,4,13,http://127.0.0.1:8080/api/users/login,8,0,1
+1796021997678,349,TC01_登录鉴权事务,200,"Number of samples in transaction : 2, number of failing samples : 0",TG1_登录鉴权 1-3,,true,,910,469,4,13,null,0,27,1
+1796021997678,176,POST_用户登录,200,,TG1_登录鉴权 1-3,text,true,,455,267,3,10,http://127.0.0.1:8080/api/users/login,175,0,1
+1796021997880,173,GET_用户详情,200,,TG1_登录鉴权 1-3,text,true,,455,202,4,13,http://127.0.0.1:8080/api/users/1,172,0,0
+1796021997203,744,TC01_登录鉴权事务,200,"Number of samples in transaction : 2, number of failing samples : 0",TG1_登录鉴权 1-1,,true,,906,467,4,13,null,0,108,24
+1796021997285,569,POST_用户登录,200,,TG1_登录鉴权 1-1,text,true,,453,265,3,10,http://127.0.0.1:8080/api/users/login,568,0,24
+1796021997880,175,GET_用户详情,200,,TG1_登录鉴权 1-1,text,true,,453,202,4,13,http://127.0.0.1:8080/api/users/2,167,0,0
+1796021997426,604,TC01_登录鉴权事务,200,"Number of samples in transaction : 2, number of failing samples : 0",TG1_登录鉴权 1-2,,true,,910,469,4,13,null,0,27,1
+1796021997427,427,POST_用户登录,200,,TG1_登录鉴权 1-2,text,true,,455,267,3,10,http://127.0.0.1:8080/api/users/login,426,0,1
+1796021997880,177,GET_用户详情,200,,TG1_登录鉴权 1-2,text,true,,455,202,4,13,http://127.0.0.1:8080/api/users/3,176,0,0
+1796021997925,140,TC01_登录鉴权事务,200,"Number of samples in transaction : 2, number of failing samples : 0",TG1_登录鉴权 1-4,,true,,908,469,4,13,null,0,2,1
+1796021997926,8,POST_用户登录,200,,TG1_登录鉴权 1-4,text,true,,454,267,4,13,http://127.0.0.1:8080/api/users/login,8,0,1
+1796021997935,132,GET_用户详情,200,,TG1_登录鉴权 1-4,text,true,,454,202,4,13,http://127.0.0.1:8080/api/users/4,119,0,0
+1796021997880,241,TC02_座位查询事务,200,"Number of samples in transaction : 3, number of failing samples : 0",TG2_座位查询 2-3,,true,,18824,713,4,13,null,0,84,0
+1796021997935,132,GET_按自习室查询座位,200,,TG2_座位查询 2-3,text,true,,4434,253,4,13,http://127.0.0.1:8080/api/seats?roomName=A%E5%8C%BA%C2%B7%E9%9D%99%E6%80%9D%E5%8E%85,132,0,0
+1796021998067,96,GET_查询可用座位,200,,TG2_座位查询 2-3,text,true,,7195,260,4,13,http://127.0.0.1:8080/api/seats/available?start=2026-12-02T14:00:00&end=2026-12-02T16:00:00,96,0,0
+1796021998192,13,GET_全部座位列表,200,,TG2_座位查询 2-3,text,true,,7195,200,4,13,http://127.0.0.1:8080/api/seats,9,0,0
+1796021997935,219,TC02_座位查询事务,200,"Number of samples in transaction : 3, number of failing samples : 0",TG2_座位查询 2-4,,true,,17453,713,4,13,null,0,51,0
+1796021997935,91,GET_按自习室查询座位,200,,TG2_座位查询 2-4,text,true,,3063,253,4,13,http://127.0.0.1:8080/api/seats?roomName=B%E5%8C%BA%C2%B7%E4%B8%B4%E7%AA%97%E5%8E%85,90,0,0
+1796021998067,115,GET_查询可用座位,200,,TG2_座位查询 2-4,text,true,,7195,260,4,13,http://127.0.0.1:8080/api/seats/available?start=2026-12-02T16:00:00&end=2026-12-02T18:00:00,115,0,0
+1796021998192,13,GET_全部座位列表,200,,TG2_座位查询 2-4,text,true,,7195,200,4,13,http://127.0.0.1:8080/api/seats,9,0,0
+1796021997880,245,TC02_座位查询事务,200,"Number of samples in transaction : 3, number of failing samples : 0",TG2_座位查询 2-2,,true,,17453,713,4,13,null,0,85,0
+1796021997935,106,GET_按自习室查询座位,200,,TG2_座位查询 2-2,text,true,,3063,253,4,13,http://127.0.0.1:8080/api/seats?roomName=B%E5%8C%BA%C2%B7%E4%B8%B4%E7%AA%97%E5%8E%85,106,0,0
+1796021998067,121,GET_查询可用座位,200,,TG2_座位查询 2-2,text,true,,7195,260,4,13,http://127.0.0.1:8080/api/seats/available?start=2026-12-01T10:00:00&end=2026-12-01T12:00:00,121,0,0
+1796021998192,18,GET_全部座位列表,200,,TG2_座位查询 2-2,text,true,,7195,200,4,13,http://127.0.0.1:8080/api/seats,18,0,0
+1796021997880,244,TC02_座位查询事务,200,"Number of samples in transaction : 3, number of failing samples : 0",TG2_座位查询 2-1,,true,,18824,713,4,13,null,0,89,0
+1796021997935,99,GET_按自习室查询座位,200,,TG2_座位查询 2-1,text,true,,4434,253,4,13,http://127.0.0.1:8080/api/seats?roomName=A%E5%8C%BA%C2%B7%E9%9D%99%E6%80%9D%E5%8E%85,99,0,0
+1796021998067,124,GET_查询可用座位,200,,TG2_座位查询 2-1,text,true,,7195,260,4,13,http://127.0.0.1:8080/api/seats/available?start=2026-12-01T08:00:00&end=2026-12-01T10:00:00,124,0,0
+1796021998192,21,GET_全部座位列表,200,,TG2_座位查询 2-1,text,true,,7195,200,4,13,http://127.0.0.1:8080/api/seats,21,0,0
+1796021998206,24,GET_我的预约列表,200,,TG2_座位查询 2-4,text,true,,850,216,4,13,http://127.0.0.1:8080/api/reservations?userId=3,22,0,0
+1796021998205,27,GET_我的预约列表,200,,TG2_座位查询 2-3,text,true,,850,216,4,13,http://127.0.0.1:8080/api/reservations?userId=2,27,0,0
+1796021998211,160,GET_我的预约列表,200,,TG2_座位查询 2-2,text,true,,7445,216,4,13,http://127.0.0.1:8080/api/reservations?userId=4,160,0,0
+1796021998214,163,GET_我的预约列表,200,,TG2_座位查询 2-1,text,true,,3591,216,4,13,http://127.0.0.1:8080/api/reservations?userId=1,163,0,0
+1796021998232,156,GET_我的问题上报列表,200,,TG2_座位查询 2-3,text,true,,302,210,4,13,http://127.0.0.1:8080/api/issues?userId=2,155,0,0
+1796021998230,159,GET_我的问题上报列表,200,,TG2_座位查询 2-4,text,true,,302,210,4,13,http://127.0.0.1:8080/api/issues?userId=3,156,0,0
+1796021998389,13,POST_用户登录,200,,TG2_座位查询 2-3,text,true,,455,267,4,13,http://127.0.0.1:8080/api/users/login,13,0,0
+1796021998372,30,GET_我的问题上报列表,200,,TG2_座位查询 2-2,text,true,,1044,210,4,13,http://127.0.0.1:8080/api/issues?userId=4,30,0,0
+1796021998389,14,POST_用户登录,200,,TG2_座位查询 2-4,text,true,,453,265,4,13,http://127.0.0.1:8080/api/users/login,11,0,0
+1796021998377,26,GET_我的问题上报列表,200,,TG2_座位查询 2-1,text,true,,1017,210,4,13,http://127.0.0.1:8080/api/issues?userId=1,26,0,0
+1796021998403,4,POST_用户登录,200,,TG2_座位查询 2-2,text,true,,455,267,4,13,http://127.0.0.1:8080/api/users/login,3,0,0
+1796021998403,4,POST_用户登录,200,,TG2_座位查询 2-1,text,true,,454,267,4,13,http://127.0.0.1:8080/api/users/login,4,0,0
+1796021998403,56,TC02_座位查询事务,200,"Number of samples in transaction : 3, number of failing samples : 0",TG2_座位查询 2-3,,true,,18824,713,4,13,null,0,11,0
+1796021998407,8,GET_按自习室查询座位,200,,TG2_座位查询 2-3,text,true,,4434,253,4,13,http://127.0.0.1:8080/api/seats?roomName=A%E5%8C%BA%C2%B7%E9%9D%99%E6%80%9D%E5%8E%85,8,0,0
+1796021998421,41,GET_查询可用座位,200,,TG2_座位查询 2-3,text,true,,7195,260,4,13,http://127.0.0.1:8080/api/seats/available?start=2026-12-03T09:00:00&end=2026-12-03T11:00:00,41,0,0
+1796021998463,7,GET_全部座位列表,200,,TG2_座位查询 2-3,text,true,,7195,200,4,13,http://127.0.0.1:8080/api/seats,6,0,0
+1796021998407,37,TC02_座位查询事务,200,"Number of samples in transaction : 3, number of failing samples : 0",TG2_座位查询 2-1,,true,,17453,713,4,13,null,0,29,0
+1796021998407,12,GET_按自习室查询座位,200,,TG2_座位查询 2-1,text,true,,3063,253,4,13,http://127.0.0.1:8080/api/seats?roomName=B%E5%8C%BA%C2%B7%E4%B8%B4%E7%AA%97%E5%8E%85,12,0,0
+1796021998421,15,GET_查询可用座位,200,,TG2_座位查询 2-1,text,true,,7195,260,4,13,http://127.0.0.1:8080/api/seats/available?start=2026-12-04T18:00:00&end=2026-12-04T20:00:00,10,0,0
+1796021998463,10,GET_全部座位列表,200,,TG2_座位查询 2-1,text,true,,7195,200,4,13,http://127.0.0.1:8080/api/seats,10,0,0
+1796021998407,58,TC02_座位查询事务,200,"Number of samples in transaction : 3, number of failing samples : 0",TG2_座位查询 2-2,,true,,18824,713,4,13,null,0,8,0
+1796021998408,13,GET_按自习室查询座位,200,,TG2_座位查询 2-2,text,true,,4434,253,4,13,http://127.0.0.1:8080/api/seats?roomName=A%E5%8C%BA%C2%B7%E9%9D%99%E6%80%9D%E5%8E%85,12,0,0
+1796021998421,35,GET_查询可用座位,200,,TG2_座位查询 2-2,text,true,,7195,260,4,13,http://127.0.0.1:8080/api/seats/available?start=2026-12-04T15:00:00&end=2026-12-04T17:00:00,35,0,0
+1796021998463,10,GET_全部座位列表,200,,TG2_座位查询 2-2,text,true,,7195,200,4,13,http://127.0.0.1:8080/api/seats,7,0,0
+1796021998403,34,TC02_座位查询事务,200,"Number of samples in transaction : 3, number of failing samples : 0",TG2_座位查询 2-4,,true,,17453,713,4,13,null,0,42,0
+1796021998407,11,GET_按自习室查询座位,200,,TG2_座位查询 2-4,text,true,,3063,253,4,13,http://127.0.0.1:8080/api/seats?roomName=B%E5%8C%BA%C2%B7%E4%B8%B4%E7%AA%97%E5%8E%85,11,0,0
+1796021998421,7,GET_查询可用座位,200,,TG2_座位查询 2-4,text,true,,7195,260,4,13,http://127.0.0.1:8080/api/seats/available?start=2026-12-03T13:00:00&end=2026-12-03T15:00:00,7,0,0
+1796021998463,16,GET_全部座位列表,200,,TG2_座位查询 2-4,text,true,,7195,200,4,13,http://127.0.0.1:8080/api/seats,15,0,0
+1796021998470,15,GET_我的预约列表,200,,TG2_座位查询 2-3,text,true,,3591,216,4,13,http://127.0.0.1:8080/api/reservations?userId=1,15,0,0
+1796021998474,12,GET_我的预约列表,200,,TG2_座位查询 2-2,text,true,,850,216,4,13,http://127.0.0.1:8080/api/reservations?userId=3,12,0,0
+1796021998474,20,GET_我的预约列表,200,,TG2_座位查询 2-1,text,true,,7445,216,4,13,http://127.0.0.1:8080/api/reservations?userId=4,20,0,0
+1796021998057,441,POST_用户注册,200,,TG1_登录鉴权 1-2,text,true,,474,285,4,13,http://127.0.0.1:8080/api/users/register,441,0,0
+1796021998487,11,GET_我的问题上报列表,200,,TG2_座位查询 2-2,text,true,,302,210,4,13,http://127.0.0.1:8080/api/issues?userId=3,11,0,0
+1796021998056,443,POST_用户注册,200,,TG1_登录鉴权 1-1,text,true,,474,285,4,13,http://127.0.0.1:8080/api/users/register,443,0,0
+1796021998054,450,POST_用户注册,200,,TG1_登录鉴权 1-3,text,true,,474,285,4,12,http://127.0.0.1:8080/api/users/register,449,0,0
+1796021998495,10,GET_我的问题上报列表,200,,TG2_座位查询 2-1,text,true,,1337,210,3,12,http://127.0.0.1:8080/api/issues?userId=4,10,0,0
+1796021998067,439,POST_用户注册,200,,TG1_登录鉴权 1-4,text,true,,474,285,4,11,http://127.0.0.1:8080/api/users/register,436,0,0
+1796021998479,42,GET_我的预约列表,200,,TG2_座位查询 2-4,text,true,,850,216,2,11,http://127.0.0.1:8080/api/reservations?userId=2,42,0,0
+1796021998485,38,GET_我的问题上报列表,200,,TG2_座位查询 2-3,text,true,,1017,210,2,11,http://127.0.0.1:8080/api/issues?userId=1,37,0,0
+1796021998521,11,GET_我的问题上报列表,200,,TG2_座位查询 2-4,text,true,,302,210,1,10,http://127.0.0.1:8080/api/issues?userId=2,11,0,0
+1796021998498,45,GET_用户列表,200,,TG1_登录鉴权 1-2,text,true,,20548,200,4,9,http://127.0.0.1:8080/api/users,44,0,0
+1796021998504,42,GET_用户列表,200,,TG1_登录鉴权 1-3,text,true,,20548,200,4,9,http://127.0.0.1:8080/api/users,41,0,0
+1796021998499,48,GET_用户列表,200,,TG1_登录鉴权 1-1,text,true,,20548,200,4,9,http://127.0.0.1:8080/api/users,46,0,0
+1796021998506,43,GET_用户列表,200,,TG1_登录鉴权 1-4,text,true,,20548,200,4,9,http://127.0.0.1:8080/api/users,37,0,0
+1796021998547,8,TC01_登录鉴权事务,200,"Number of samples in transaction : 2, number of failing samples : 0",TG1_登录鉴权 1-1,,true,,910,469,4,9,null,0,0,0
+1796021998547,4,POST_用户登录,200,,TG1_登录鉴权 1-1,text,true,,455,267,4,9,http://127.0.0.1:8080/api/users/login,3,0,0
+1796021998551,4,GET_用户详情,200,,TG1_登录鉴权 1-1,text,true,,455,202,4,9,http://127.0.0.1:8080/api/users/3,4,0,0
+1796021998544,22,TC01_登录鉴权事务,200,"Number of samples in transaction : 2, number of failing samples : 0",TG1_登录鉴权 1-2,,true,,910,469,4,9,null,0,0,0
+1796021998544,10,POST_用户登录,200,,TG1_登录鉴权 1-2,text,true,,455,267,4,9,http://127.0.0.1:8080/api/users/login,10,0,0
+1796021998554,12,GET_用户详情,200,,TG1_登录鉴权 1-2,text,true,,455,202,4,9,http://127.0.0.1:8080/api/users/1,10,0,0
+1796021998550,21,TC01_登录鉴权事务,200,"Number of samples in transaction : 2, number of failing samples : 0",TG1_登录鉴权 1-4,,true,,908,469,4,9,null,0,0,0
+1796021998550,11,POST_用户登录,200,,TG1_登录鉴权 1-4,text,true,,454,267,4,9,http://127.0.0.1:8080/api/users/login,11,0,0
+1796021998561,10,GET_用户详情,200,,TG1_登录鉴权 1-4,text,true,,454,202,4,9,http://127.0.0.1:8080/api/users/4,10,0,0
+1796021998546,26,TC01_登录鉴权事务,200,"Number of samples in transaction : 2, number of failing samples : 0",TG1_登录鉴权 1-3,,true,,906,467,4,9,null,0,0,0
+1796021998546,15,POST_用户登录,200,,TG1_登录鉴权 1-3,text,true,,453,265,4,9,http://127.0.0.1:8080/api/users/login,15,0,0
+1796021998561,11,GET_用户详情,200,,TG1_登录鉴权 1-3,text,true,,453,202,4,9,http://127.0.0.1:8080/api/users/2,10,0,0
+1796021998555,17,POST_用户注册,200,,TG1_登录鉴权 1-1,text,true,,474,285,4,9,http://127.0.0.1:8080/api/users/register,14,0,0
+1796021998571,6,POST_用户注册,200,,TG1_登录鉴权 1-4,text,true,,474,285,4,9,http://127.0.0.1:8080/api/users/register,6,0,0
+1796021998567,11,POST_用户注册,200,,TG1_登录鉴权 1-2,text,true,,474,285,4,9,http://127.0.0.1:8080/api/users/register,10,0,0
+1796021998572,6,POST_用户注册,200,,TG1_登录鉴权 1-3,text,true,,474,285,4,9,http://127.0.0.1:8080/api/users/register,6,0,0
+1796021998572,8,GET_用户列表,200,,TG1_登录鉴权 1-1,text,true,,20722,200,4,9,http://127.0.0.1:8080/api/users,7,0,0
+1796021998577,11,GET_用户列表,200,,TG1_登录鉴权 1-4,text,true,,21245,200,3,8,http://127.0.0.1:8080/api/users,10,0,0
+1796021998578,11,GET_用户列表,200,,TG1_登录鉴权 1-2,text,true,,21245,200,2,7,http://127.0.0.1:8080/api/users,11,0,0
+1796021998578,13,GET_用户列表,200,,TG1_登录鉴权 1-3,text,true,,21245,200,1,6,http://127.0.0.1:8080/api/users,9,0,0
+1796021997678,894,TC03_预约办理事务,200,"Number of samples in transaction : 4, number of failing samples : 0",TG3_预约办理 3-3,,true,,2201,1022,4,5,null,0,26,1
+1796021997678,176,POST_用户登录,200,,TG3_预约办理 3-3,text,true,,454,267,3,10,http://127.0.0.1:8080/api/users/login,175,0,1
+1796021997880,624,POST_创建预约,200,,TG3_预约办理 3-3,text,true,,574,306,4,12,http://127.0.0.1:8080/api/reservations,623,0,0
+1796021998504,7,GET_预约详情,200,,TG3_预约办理 3-3,text,true,,573,211,4,11,http://127.0.0.1:8080/api/reservations/118,5,0,0
+1796021998511,87,POST_取消预约,200,,TG3_预约办理 3-3,text,true,,600,238,4,5,http://127.0.0.1:8080/api/reservations/118/cancel,87,0,0
+1796021997201,1286,TC03_预约办理事务,200,"Number of samples in transaction : 4, number of failing samples : 0",TG3_预约办理 3-1,,true,,2201,1022,4,5,null,0,111,24
+1796021997285,569,POST_用户登录,200,,TG3_预约办理 3-1,text,true,,454,267,3,10,http://127.0.0.1:8080/api/users/login,568,0,24
+1796021997880,618,POST_创建预约,200,,TG3_预约办理 3-1,text,true,,574,306,4,13,http://127.0.0.1:8080/api/reservations,618,0,0
+1796021998498,12,GET_预约详情,200,,TG3_预约办理 3-1,text,true,,573,211,4,11,http://127.0.0.1:8080/api/reservations/117,11,0,0
+1796021998511,87,POST_取消预约,200,,TG3_预约办理 3-1,text,true,,600,238,4,5,http://127.0.0.1:8080/api/reservations/117/cancel,87,0,0
+1796021997927,672,TC03_预约办理事务,200,"Number of samples in transaction : 4, number of failing samples : 0",TG3_预约办理 3-4,,true,,2201,1022,4,5,null,0,0,1
+1796021997927,11,POST_用户登录,200,,TG3_预约办理 3-4,text,true,,454,267,4,13,http://127.0.0.1:8080/api/users/login,11,0,1
+1796021997938,568,POST_创建预约,200,,TG3_预约办理 3-4,text,true,,574,306,4,11,http://127.0.0.1:8080/api/reservations,565,0,0
+1796021998506,26,GET_预约详情,200,,TG3_预约办理 3-4,text,true,,573,211,4,10,http://127.0.0.1:8080/api/reservations/116,26,0,0
+1796021998532,67,POST_取消预约,200,,TG3_预约办理 3-4,text,true,,600,238,4,5,http://127.0.0.1:8080/api/reservations/116/cancel,66,0,0
+1796021997428,1147,TC03_预约办理事务,200,"Number of samples in transaction : 4, number of failing samples : 0",TG3_预约办理 3-2,,true,,2201,1022,4,5,null,0,26,1
+1796021997428,426,POST_用户登录,200,,TG3_预约办理 3-2,text,true,,454,267,3,10,http://127.0.0.1:8080/api/users/login,425,0,1
+1796021997880,619,POST_创建预约,200,,TG3_预约办理 3-2,text,true,,574,306,4,13,http://127.0.0.1:8080/api/reservations,619,0,0
+1796021998499,20,GET_预约详情,200,,TG3_预约办理 3-2,text,true,,573,211,4,11,http://127.0.0.1:8080/api/reservations/115,19,0,0
+1796021998519,82,POST_取消预约,200,,TG3_预约办理 3-2,text,true,,600,238,4,5,http://127.0.0.1:8080/api/reservations/115/cancel,82,0,0
+1796021998598,21,GET_办理后预约列表,200,,TG3_预约办理 3-3,text,true,,8647,216,4,5,http://127.0.0.1:8080/api/reservations?userId=4,21,0,0
+1796021997199,1311,TC04_问题上报处理事务,200,"Number of samples in transaction : 4, number of failing samples : 0",TG4_问题上报处理 4-1,,true,,2343,1156,1,5,null,0,111,24
+1796021997285,569,POST_管理员登录,200,,TG4_问题上报处理 4-1,text,true,,454,267,1,10,http://127.0.0.1:8080/api/users/login,568,0,24
+1796021997880,618,POST_提交问题上报,200,,TG4_问题上报处理 4-1,text,true,,594,304,1,13,http://127.0.0.1:8080/api/issues,618,0,0
+1796021998498,103,POST_受理问题上报,200,,TG4_问题上报处理 4-1,text,true,,623,271,1,5,http://127.0.0.1:8080/api/issues/29/accept,103,0,0
+1796021998601,21,POST_处理问题上报,200,,TG4_问题上报处理 4-1,text,true,,672,314,1,5,http://127.0.0.1:8080/api/issues/29/resolve,21,0,0
+1796021998599,27,GET_办理后预约列表,200,,TG3_预约办理 3-4,text,true,,8647,216,4,5,http://127.0.0.1:8080/api/reservations?userId=4,27,0,0
+1796021998601,25,GET_办理后预约列表,200,,TG3_预约办理 3-2,text,true,,8647,216,4,5,http://127.0.0.1:8080/api/reservations?userId=4,25,0,0
+1796021998599,28,GET_办理后预约列表,200,,TG3_预约办理 3-1,text,true,,8647,216,4,5,http://127.0.0.1:8080/api/reservations?userId=4,28,0,0
+1796021998620,10,GET_管理端待办问题列表,200,,TG3_预约办理 3-3,text,true,,3240,217,4,5,http://127.0.0.1:8080/api/issues/todo?role=ADMIN,10,0,0
+1796021998626,7,GET_管理端待办问题列表,200,,TG3_预约办理 3-4,text,true,,3240,217,4,5,http://127.0.0.1:8080/api/issues/todo?role=ADMIN,7,0,0
+1796021998627,7,GET_管理端待办问题列表,200,,TG3_预约办理 3-1,text,true,,3240,217,4,5,http://127.0.0.1:8080/api/issues/todo?role=ADMIN,6,0,0
+1796021998626,9,GET_管理端待办问题列表,200,,TG3_预约办理 3-2,text,true,,3240,217,4,5,http://127.0.0.1:8080/api/issues/todo?role=ADMIN,8,0,0
+1796021998634,16,GET_封禁申请列表,200,,TG3_预约办理 3-4,text,true,,8310,229,4,5,http://127.0.0.1:8080/api/admin/bans?operatorId=4&role=ADMIN,16,0,0
+1796021998631,19,GET_封禁申请列表,200,,TG3_预约办理 3-3,text,true,,8310,229,4,5,http://127.0.0.1:8080/api/admin/bans?operatorId=4&role=ADMIN,19,0,0
+1796021998635,15,GET_封禁申请列表,200,,TG3_预约办理 3-2,text,true,,8310,229,4,5,http://127.0.0.1:8080/api/admin/bans?operatorId=4&role=ADMIN,15,0,0
+1796021998634,16,GET_封禁申请列表,200,,TG3_预约办理 3-1,text,true,,8310,229,4,5,http://127.0.0.1:8080/api/admin/bans?operatorId=4&role=ADMIN,16,0,0
+1796021998623,31,TC04_问题上报处理事务,200,"Number of samples in transaction : 4, number of failing samples : 0",TG4_问题上报处理 4-1,,true,,2344,1156,1,5,null,0,0,0
+1796021998623,5,POST_管理员登录,200,,TG4_问题上报处理 4-1,text,true,,454,267,1,5,http://127.0.0.1:8080/api/users/login,5,0,0
+1796021998628,8,POST_提交问题上报,200,,TG4_问题上报处理 4-1,text,true,,594,304,1,5,http://127.0.0.1:8080/api/issues,6,0,0
+1796021998636,6,POST_受理问题上报,200,,TG4_问题上报处理 4-1,text,true,,623,271,1,5,http://127.0.0.1:8080/api/issues/30/accept,6,0,0
+1796021998642,12,POST_处理问题上报,200,,TG4_问题上报处理 4-1,text,true,,673,314,1,5,http://127.0.0.1:8080/api/issues/30/resolve,12,0,0
+1796021998650,29,TC03_预约办理事务,200,"Number of samples in transaction : 4, number of failing samples : 0",TG3_预约办理 3-4,,true,,2197,1022,4,4,null,0,0,0
+1796021998650,4,POST_用户登录,200,,TG3_预约办理 3-4,text,true,,454,267,4,5,http://127.0.0.1:8080/api/users/login,4,0,0
+1796021998654,13,POST_创建预约,200,,TG3_预约办理 3-4,text,true,,572,306,4,4,http://127.0.0.1:8080/api/reservations,13,0,0
+1796021998667,5,GET_预约详情,200,,TG3_预约办理 3-4,text,true,,572,211,4,4,http://127.0.0.1:8080/api/reservations/121,5,0,0
+1796021998672,7,POST_取消预约,200,,TG3_预约办理 3-4,text,true,,599,238,4,4,http://127.0.0.1:8080/api/reservations/121/cancel,7,0,0
+1796021998650,34,TC03_预约办理事务,200,"Number of samples in transaction : 4, number of failing samples : 0",TG3_预约办理 3-3,,true,,2197,1022,4,4,null,0,0,0
+1796021998650,4,POST_用户登录,200,,TG3_预约办理 3-3,text,true,,454,267,4,5,http://127.0.0.1:8080/api/users/login,4,0,0
+1796021998654,14,POST_创建预约,200,,TG3_预约办理 3-3,text,true,,572,306,4,4,http://127.0.0.1:8080/api/reservations,14,0,0
+1796021998668,8,GET_预约详情,200,,TG3_预约办理 3-3,text,true,,572,211,4,4,http://127.0.0.1:8080/api/reservations/122,8,0,0
+1796021998676,8,POST_取消预约,200,,TG3_预约办理 3-3,text,true,,599,238,4,4,http://127.0.0.1:8080/api/reservations/122/cancel,8,0,0
+1796021998650,33,TC03_预约办理事务,200,"Number of samples in transaction : 4, number of failing samples : 0",TG3_预约办理 3-1,,true,,2197,1022,4,4,null,0,2,0
+1796021998651,3,POST_用户登录,200,,TG3_预约办理 3-1,text,true,,454,267,4,5,http://127.0.0.1:8080/api/users/login,3,0,0
+1796021998654,11,POST_创建预约,200,,TG3_预约办理 3-1,text,true,,572,306,4,4,http://127.0.0.1:8080/api/reservations,11,0,0
+1796021998665,5,GET_预约详情,200,,TG3_预约办理 3-1,text,true,,572,211,4,4,http://127.0.0.1:8080/api/reservations/119,5,0,0
+1796021998671,14,POST_取消预约,200,,TG3_预约办理 3-1,text,true,,599,238,4,4,http://127.0.0.1:8080/api/reservations/119/cancel,10,0,0
+1796021998650,34,TC03_预约办理事务,200,"Number of samples in transaction : 4, number of failing samples : 0",TG3_预约办理 3-2,,true,,2197,1022,4,4,null,0,1,0
+1796021998650,4,POST_用户登录,200,,TG3_预约办理 3-2,text,true,,454,267,4,5,http://127.0.0.1:8080/api/users/login,4,0,0
+1796021998654,13,POST_创建预约,200,,TG3_预约办理 3-2,text,true,,572,306,4,4,http://127.0.0.1:8080/api/reservations,13,0,0
+1796021998667,3,GET_预约详情,200,,TG3_预约办理 3-2,text,true,,572,211,4,4,http://127.0.0.1:8080/api/reservations/120,3,0,0
+1796021998671,14,POST_取消预约,200,,TG3_预约办理 3-2,text,true,,599,238,4,4,http://127.0.0.1:8080/api/reservations/120/cancel,14,0,0
+1796021998679,14,GET_办理后预约列表,200,,TG3_预约办理 3-4,text,true,,9840,216,4,4,http://127.0.0.1:8080/api/reservations?userId=4,14,0,0
+1796021998686,11,GET_办理后预约列表,200,,TG3_预约办理 3-1,text,true,,9840,216,4,4,http://127.0.0.1:8080/api/reservations?userId=4,10,0,0
+1796021998686,11,GET_办理后预约列表,200,,TG3_预约办理 3-2,text,true,,9840,216,4,4,http://127.0.0.1:8080/api/reservations?userId=4,9,0,0
+1796021998685,15,GET_办理后预约列表,200,,TG3_预约办理 3-3,text,true,,9840,216,4,4,http://127.0.0.1:8080/api/reservations?userId=4,15,0,0
+1796021998694,6,GET_管理端待办问题列表,200,,TG3_预约办理 3-4,text,true,,3240,217,4,4,http://127.0.0.1:8080/api/issues/todo?role=ADMIN,6,0,0
+1796021998697,9,GET_管理端待办问题列表,200,,TG3_预约办理 3-2,text,true,,3240,217,4,4,http://127.0.0.1:8080/api/issues/todo?role=ADMIN,9,0,0
+1796021998700,8,GET_管理端待办问题列表,200,,TG3_预约办理 3-3,text,true,,3240,217,4,4,http://127.0.0.1:8080/api/issues/todo?role=ADMIN,8,0,0
+1796021998697,12,GET_管理端待办问题列表,200,,TG3_预约办理 3-1,text,true,,3240,217,4,4,http://127.0.0.1:8080/api/issues/todo?role=ADMIN,7,0,0
+1796021998700,11,GET_封禁申请列表,200,,TG3_预约办理 3-4,text,true,,8310,229,4,4,http://127.0.0.1:8080/api/admin/bans?operatorId=4&role=ADMIN,11,0,0
+1796021998706,11,GET_封禁申请列表,200,,TG3_预约办理 3-2,text,true,,8310,229,3,3,http://127.0.0.1:8080/api/admin/bans?operatorId=4&role=ADMIN,10,0,0
+1796021998709,9,GET_封禁申请列表,200,,TG3_预约办理 3-1,text,true,,8310,229,2,2,http://127.0.0.1:8080/api/admin/bans?operatorId=4&role=ADMIN,9,0,0
+1796021998709,9,GET_封禁申请列表,200,,TG3_预约办理 3-3,text,true,,8310,229,2,2,http://127.0.0.1:8080/api/admin/bans?operatorId=4&role=ADMIN,9,0,0

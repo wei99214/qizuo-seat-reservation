@@ -1,0 +1,14 @@
+{
+	"apiBaseUrl":"http://127.0.0.1:8080",
+	"frontendDir":"frontend",
+	"apiDir":"api",
+	"webTestDir":"seleniumUiTest",
+	"harDir":"har",
+	"projectType":"JAVA_WEB",
+	"srcDir":"src/main/java",
+	"openApiPath":"/v3/api-docs",
+	"backendDir":"backend",
+	"language":"java",
+	"testDir":"src/test/java",
+	"jmeterDir":"jmeter"
+}

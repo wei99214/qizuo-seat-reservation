@@ -1,0 +1,12 @@
+{
+	"mode":"adaptive",
+	"weights":{
+		"docCover":0.35,
+		"threads":0.25,
+		"transaction":0.15,
+		"parameterization":0.1,
+		"assertion":0.1,
+		"resultQuality":0.05
+	},
+	"minThread":10
+}

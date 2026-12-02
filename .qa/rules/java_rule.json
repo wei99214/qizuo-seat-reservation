@@ -1,0 +1,11 @@
+{
+	"mode":"adaptive",
+	"coverageTarget":0.5,
+	"weights":{
+		"staticStyle":0.25,
+		"duplicationComplexity":0.15,
+		"coverage":0.3,
+		"unitExec":0.2,
+		"assertion":0.1
+	}
+}

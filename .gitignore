@@ -1,0 +1,28 @@
+# ===== Maven / Java =====
+target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+dependency-reduced-pom.xml
+
+# ===== IDE =====
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.factorypath
+
+# ===== 平台评测生成的临时文件 =====
+report/
+.qa/runs/
+
+# ===== Node =====
+node_modules/
+*.log
+
+# ===== 系统 =====
+Thumbs.db
+.DS_Store
+desktop.ini

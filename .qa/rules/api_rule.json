@@ -1,0 +1,10 @@
+{
+	"mode":"adaptive",
+	"docCoverTarget":0.5,
+	"weights":{
+		"docCover":0.5,
+		"passRate":0.2,
+		"parameterization":0.15,
+		"assertion":0.15
+	}
+}

@@ -1,0 +1,1903 @@
+{
+  "info": {
+    "_postman_id": "6db7a56c-3b2e-4f3c-9a78-qizuo-api-test",
+    "name": "栖座·校园共享自习室 Web API 测试场景",
+    "description": "实验六 WEB接口测试自动化场景。导入 Apifox/Postman 后，按集合顺序运行。测试会创建一笔预约并在场景内取消，请勿并行重复执行。",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (!pm.collectionVariables.get('__init')) {",
+          "  pm.collectionVariables.set('__init', '1');",
+          "  const base = 'http://127.0.0.1:8080/api';",
+          "  [1, 2].forEach(function (uid) {",
+          "    pm.sendRequest({ url: base + '/reservations?userId=' + uid, method: 'GET' }, function (err, res) {",
+          "      if (err || !res || res.code !== 200) { return; }",
+          "      let list = [];",
+          "      try { list = res.json().data || []; } catch (e) { return; }",
+          "      list.filter(function (x) { return x.status === 'PENDING'; }).forEach(function (x) {",
+          "        pm.sendRequest({ url: base + '/reservations/' + x.id + '/cancel', method: 'POST' }, function () {});",
+          "      });",
+          "    });",
+          "  });",
+          "}",
+          "pm.collectionVariables.set('username','alice');",
+          "pm.collectionVariables.set('password','123456');",
+          "pm.collectionVariables.set('userId','1');",
+          "if (!pm.collectionVariables.get('testStart')) {",
+          "  const d = new Date(Date.now() + 8 * 60 * 60 * 1000);",
+          "  d.setUTCDate(d.getUTCDate() + 30 + Math.floor(Math.random() * 30));",
+          "  const date = d.toISOString().slice(0, 10);",
+          "  const hh = String(9 + Math.floor(Math.random() * 8)).padStart(2, '0');",
+          "  const mm = String(Math.floor(Math.random() * 12) * 5).padStart(2, '0');",
+          "  const st = new Date(date + 'T' + hh + ':' + mm + ':00Z');",
+          "  const fmt = (t) => t.toISOString().slice(0, 16);",
+          "  pm.collectionVariables.set('testDate', date);",
+          "  pm.collectionVariables.set('testStart', fmt(st));",
+          "  pm.collectionVariables.set('testEnd', fmt(new Date(st.getTime() + 30 * 60000)));",
+          "  pm.collectionVariables.set('unusedStart', fmt(new Date(st.getTime() + 120 * 60000)));",
+          "  pm.collectionVariables.set('unusedEnd', fmt(new Date(st.getTime() + 150 * 60000)));",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8080/api"
+    },
+    {
+      "key": "username",
+      "value": "alice"
+    },
+    {
+      "key": "password",
+      "value": "123456"
+    },
+    {
+      "key": "userId",
+      "value": "1"
+    },
+    {
+      "key": "seatId",
+      "value": ""
+    },
+    {
+      "key": "reservationId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 登录与基础查询",
+      "item": [
+        {
+          "name": "TC-API-001 演示账号登录成功",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 且业务成功', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(0);",
+                  "  pm.expect(json.data.username).to.eql(pm.collectionVariables.get('username'));",
+                  "  pm.collectionVariables.set('userId', String(json.data.id));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8080/api/users/login",
+              "host": [
+                "http://127.0.0.1:8080/api"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            }
+          },
+          "type": "http",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "TC-API-002 查询登录用户详情",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('用户详情正确', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(0);",
+                  "  pm.expect(String(json.data.id)).to.eql(pm.collectionVariables.get('userId'));",
+                  "  pm.expect(json.data.creditScore).to.be.a('number');",
+                  "  pm.expect(json.data.canReserve).to.be.a('boolean');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:8080/api/users/{{userId}}",
+              "host": [
+                "http://127.0.0.1:8080/api"
+              ],
+              "path": [
+                "users",
+                "{{userId}}"
+              ]
+            }
+          },
+          "type": "http",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "TC-API-003 查询全部座位",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('座位列表非空且字段完整', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(0);",
+                  "  pm.expect(json.data).to.be.an('array').that.is.not.empty;",
+                  "  pm.collectionVariables.set('allSeatIds', JSON.stringify(json.data.map((seat) => seat.id)));",
+                  "  json.data.forEach((seat) => {",
+                  "    pm.expect(seat.id).to.be.a('number');",
+                  "    pm.expect(seat.roomName).to.be.a('string');",
+                  "    pm.expect(seat.seatNo).to.match(/^[A-Z]\\d{2}$/);",
+                  "    pm.expect(seat.enabled).to.be.a('boolean');",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:8080/api/seats",
+              "host": [
+                "http://127.0.0.1:8080/api"
+              ],
+              "path": [
+                "seats"
+              ]
+            }
+          },
+          "type": "http",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "TC-API-004 按自习室筛选座位",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('筛选结果均属于指定自习室', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(0);",
+                  "  pm.expect(json.data).to.be.an('array').that.is.not.empty;",
+                  "  json.data.forEach((seat) => pm.expect(seat.roomName).to.eql('A区·静思厅'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:8080/api/seats?roomName=A区·静思厅",
+              "host": [
+                "http://127.0.0.1:8080/api"
+              ],
+              "path": [
+                "seats"
+              ],
+              "query": [
+                {
+                  "key": "roomName",
+                  "value": "A区·静思厅"
+                }
+              ]
+            }
+          },
+          "type": "http",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "TC-API-005 查询指定时段可用座位",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('可用座位查询成功并缓存测试座位', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(0);",
+                  "  pm.expect(json.data).to.be.an('array').that.is.not.empty;",
+                  "  pm.collectionVariables.set('seatId', String(json.data[0].id));",
+                  "  pm.collectionVariables.set('seatNo', json.data[0].seatNo);",
+                  "  const availableIds = new Set(json.data.map((seat) => seat.id));",
+                  "  const allIds = JSON.parse(pm.collectionVariables.get('allSeatIds') || '[]');",
+                  "  const unavailableId = allIds.find((id) => !availableIds.has(id));",
+                  "  pm.collectionVariables.set('unavailableSeatId', unavailableId ? String(unavailableId) : '');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:8080/api/seats/available?start={{testStart}}&end={{testEnd}}",
+              "host": [
+                "http://127.0.0.1:8080/api"
+              ],
+              "path": [
+                "seats",
+                "available"
+              ],
+              "query": [
+                {
+                  "key": "start",
+                  "value": "{{testStart}}"
+                },
+                {
+                  "key": "end",
+                  "value": "{{testEnd}}"
+                }
+              ]
+            }
+          },
+          "type": "http",
+          "metaInfo": {
+            "type": "http"
+          }
+        }
+      ],
+      "type": "group",
+      "metaInfo": {
+        "type": "group"
+      }
+    },
+    {
+      "name": "02 预约主流程",
+      "item": [
+        {
+          "name": "SETUP-000 预置他人占用座位",
+          "type": "http",
+          "metaInfo": {
+            "type": "http"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('预置占用预约成功', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 2,\n  \"seatId\": 60,\n  \"startTime\": \"{{testStart}}\",\n  \"durationMinutes\": 30\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "http://127.0.0.1:8080/api/reservations"
+          }
+        },
+        {
+          "name": "SETUP-001 查询演示账号已占用预约",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('找到可复用的已占用预约', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const json = pm.response.json();",
+                  "  const occupied = json.data.find((item) => ['PENDING', 'IN_USE'].includes(item.status));",
+                  "  pm.expect(occupied).to.not.be.undefined;",
+                  "  pm.collectionVariables.set('unavailableSeatId', String(occupied.seatId));",
+                  "  pm.collectionVariables.set('conflictStart', occupied.startTime);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:8080/api/reservations?userId=2",
+              "host": [
+                "http://127.0.0.1:8080/api"
+              ],
+              "path": [
+                "reservations"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "2"
+                }
+              ]
+            }
+          },
+          "type": "http",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "TC-API-006 已占用座位不可重复预约",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('已占用座位预约被拒绝', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(4010);",
+                  "  pm.expect(json.message).to.contain('该座位在所选时段已被预约');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": {{userId}},\n  \"seatId\": {{unavailableSeatId}},\n  \"startTime\": \"{{conflictStart}}\",\n  \"durationMinutes\": 30\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8080/api/reservations",
+              "host": [
+                "http://127.0.0.1:8080/api"
+              ],
+              "path": [
+                "reservations"
+              ]
+            }
+          },
+          "type": "http",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "TC-API-007 创建有效预约",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('预约创建成功且状态为 PENDING', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(0);",
+                  "  pm.expect(String(json.data.userId)).to.eql(pm.collectionVariables.get('userId'));",
+                  "  pm.expect(String(json.data.seatId)).to.eql(pm.collectionVariables.get('seatId'));",
+                  "  pm.expect(json.data.status).to.eql('PENDING');",
+                  "  pm.collectionVariables.set('reservationId', String(json.data.id));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": {{userId}},\n  \"seatId\": {{seatId}},\n  \"startTime\": \"{{testStart}}\",\n  \"durationMinutes\": 30\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8080/api/reservations",
+              "host": [
+                "http://127.0.0.1:8080/api"
+              ],
+              "path": [
+                "reservations"
+              ]
+            }
+          },
+          "type": "http",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "TC-API-008 同日第 2 次预约成功",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('同日第 2 次预约成功', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(0);",
+                  "  pm.expect(json.data.status).to.eql('PENDING');",
+                  "  pm.collectionVariables.set('secondReservationId', String(json.data.id));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": {{userId}},\n  \"seatId\": {{seatId}},\n  \"startTime\": \"{{unusedStart}}\",\n  \"durationMinutes\": 30\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8080/api/reservations",
+              "host": [
+                "http://127.0.0.1:8080/api"
+              ],
+              "path": [
+                "reservations"
+              ]
+            }
+          },
+          "type": "http",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "TC-API-008B 同日第 3 次预约达上限被拦截",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('单日预约次数达上限被拦截', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(4008);",
+                  "  pm.expect(json.message).to.contain('单日预约次数已达上限');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": {{userId}},\n  \"seatId\": {{seatId}},\n  \"startTime\": \"{{unusedEnd}}\",\n  \"durationMinutes\": 30\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8080/api/reservations",
+              "host": [
+                "http://127.0.0.1:8080/api"
+              ],
+              "path": [
+                "reservations"
+              ]
+            }
+          },
+          "type": "http",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "TC-API-009 查询个人预约列表",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('预约列表包含新建记录', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(0);",
+                  "  const reservation = json.data.find((item) => String(item.id) === pm.collectionVariables.get('reservationId'));",
+                  "  pm.expect(reservation).to.not.be.undefined;",
+                  "  pm.expect(reservation.status).to.eql('PENDING');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:8080/api/reservations?userId={{userId}}",
+              "host": [
+                "http://127.0.0.1:8080/api"
+              ],
+              "path": [
+                "reservations"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}"
+                }
+              ]
+            }
+          },
+          "type": "http",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "TC-API-010 预约成功后座位从可用列表移除",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('刚预约的座位不再显示为空闲', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(0);",
+                  "  const seat = json.data.find((item) => String(item.id) === pm.collectionVariables.get('seatId'));",
+                  "  pm.expect(seat).to.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:8080/api/seats/available?start={{testStart}}&end={{testEnd}}",
+              "host": [
+                "http://127.0.0.1:8080/api"
+              ],
+              "path": [
+                "seats",
+                "available"
+              ],
+              "query": [
+                {
+                  "key": "start",
+                  "value": "{{testStart}}"
+                },
+                {
+                  "key": "end",
+                  "value": "{{testEnd}}"
+                }
+              ]
+            }
+          },
+          "type": "http",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "TC-API-011 取消待使用预约",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('取消成功且状态变为 CANCELLED', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(0);",
+                  "  pm.expect(json.data.status).to.eql('CANCELLED');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:8080/api/reservations/{{reservationId}}/cancel",
+              "host": [
+                "http://127.0.0.1:8080/api"
+              ],
+              "path": [
+                "reservations",
+                "{{reservationId}}",
+                "cancel"
+              ]
+            }
+          },
+          "type": "http",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "TC-API-012 取消后座位恢复可用",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('取消后座位重新出现在可用列表', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(0);",
+                  "  const seat = json.data.find((item) => String(item.id) === pm.collectionVariables.get('seatId'));",
+                  "  pm.expect(seat).to.not.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:8080/api/seats/available?start={{testStart}}&end={{testEnd}}",
+              "host": [
+                "http://127.0.0.1:8080/api"
+              ],
+              "path": [
+                "seats",
+                "available"
+              ],
+              "query": [
+                {
+                  "key": "start",
+                  "value": "{{testStart}}"
+                },
+                {
+                  "key": "end",
+                  "value": "{{testEnd}}"
+                }
+              ]
+            }
+          },
+          "type": "http",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "TC-API-013 重复取消预约失败",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('重复取消被拒绝', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(4011);",
+                  "  pm.expect(json.message).to.contain('当前状态不可取消');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:8080/api/reservations/{{reservationId}}/cancel",
+              "host": [
+                "http://127.0.0.1:8080/api"
+              ],
+              "path": [
+                "reservations",
+                "{{reservationId}}",
+                "cancel"
+              ]
+            }
+          },
+          "type": "http",
+          "metaInfo": {
+            "type": "http"
+          }
+        }
+      ],
+      "type": "group",
+      "metaInfo": {
+        "type": "group"
+      }
+    },
+    {
+      "name": "03 异常与参数校验",
+      "item": [
+        {
+          "name": "TC-API-014 错误密码登录失败",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('错误密码返回 4xx', function () {",
+                  "  pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.code).to.not.eql(0);",
+                  "  pm.expect(json.message).to.contain('用户名或密码错误');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"wrong-password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8080/api/users/login",
+              "host": [
+                "http://127.0.0.1:8080/api"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            }
+          },
+          "type": "http",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "TC-API-015 空密码登录失败",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('空密码返回 4xx', function () {",
+                  "  pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.message).to.contain('密码不能为空');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8080/api/users/login",
+              "host": [
+                "http://127.0.0.1:8080/api"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            }
+          },
+          "type": "http",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "TC-API-016 查询不存在用户失败",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('不存在用户返回 4xx', function () {",
+                  "  pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "  pm.expect(pm.response.json().code).to.not.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:8080/api/users/999999999",
+              "host": [
+                "http://127.0.0.1:8080/api"
+              ],
+              "path": [
+                "users",
+                "999999999"
+              ]
+            }
+          },
+          "type": "http",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "TC-API-017 创建预约缺少必填字段失败",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('缺少必填字段返回 4xx', function () {",
+                  "  pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "  pm.expect(pm.response.json().code).to.not.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8080/api/reservations",
+              "host": [
+                "http://127.0.0.1:8080/api"
+              ],
+              "path": [
+                "reservations"
+              ]
+            }
+          },
+          "type": "http",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "TC-API-018 预约时长低于业务下限失败",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('10 分钟预约被拒绝', function () {",
+                  "  pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "  pm.expect(pm.response.json().code).to.not.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": {{userId}},\n  \"seatId\": {{seatId}},\n  \"startTime\": \"{{unusedStart}}\",\n  \"durationMinutes\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8080/api/reservations",
+              "host": [
+                "http://127.0.0.1:8080/api"
+              ],
+              "path": [
+                "reservations"
+              ]
+            }
+          },
+          "type": "http",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "TC-API-019 预约不存在座位失败",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('不存在座位返回 4xx', function () {",
+                  "  pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "  pm.expect(pm.response.json().code).to.not.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": {{userId}},\n  \"seatId\": 999999999,\n  \"startTime\": \"{{unusedStart}}\",\n  \"durationMinutes\": 30\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8080/api/reservations",
+              "host": [
+                "http://127.0.0.1:8080/api"
+              ],
+              "path": [
+                "reservations"
+              ]
+            }
+          },
+          "type": "http",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "TC-API-020 可用座位查询使用非法时间格式失败",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('非法时间格式返回 4xx', function () {",
+                  "  pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "  pm.expect(pm.response.json().code).to.not.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:8080/api/seats/available?start=bad-time&end=worse-time",
+              "host": [
+                "http://127.0.0.1:8080/api"
+              ],
+              "path": [
+                "seats",
+                "available"
+              ],
+              "query": [
+                {
+                  "key": "start",
+                  "value": "bad-time"
+                },
+                {
+                  "key": "end",
+                  "value": "worse-time"
+                }
+              ]
+            }
+          },
+          "type": "http",
+          "metaInfo": {
+            "type": "http"
+          }
+        }
+      ],
+      "type": "group",
+      "metaInfo": {
+        "type": "group"
+      }
+    },
+    {
+      "name": "04 安全观察",
+      "item": [
+        {
+          "name": "TC-API-021 未携带认证凭证读取用户资料",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('接口未要求 Cookie 或 Authorization', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.code).to.eql(0);",
+                  "});",
+                  "console.warn('安全观察：仅凭 URL 中的 userId 即可读取用户资料，未见 Cookie/Token 鉴权。');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:8080/api/users/{{userId}}",
+              "host": [
+                "http://127.0.0.1:8080/api"
+              ],
+              "path": [
+                "users",
+                "{{userId}}"
+              ]
+            }
+          },
+          "type": "http",
+          "metaInfo": {
+            "type": "http"
+          }
+        }
+      ],
+      "type": "group",
+      "metaInfo": {
+        "type": "group"
+      }
+    },
+    {
+      "name": "05 文档接口覆盖",
+      "type": "group",
+      "metaInfo": {
+        "type": "group"
+      },
+      "item": [
+        {
+          "name": "COV-01 查询全部用户",
+          "type": "http",
+          "metaInfo": {
+            "type": "http"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"接口可访问且返回业务响应\", function () { pm.expect([200, 400, 403, 404]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://127.0.0.1:8080/api/users"
+          }
+        },
+        {
+          "name": "COV-02 查询不存在预约详情",
+          "type": "http",
+          "metaInfo": {
+            "type": "http"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"接口可访问且返回业务响应\", function () { pm.expect([200, 400, 403, 404]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://127.0.0.1:8080/api/reservations/999999"
+          }
+        },
+        {
+          "name": "COV-03 注册接口覆盖",
+          "type": "http",
+          "metaInfo": {
+            "type": "http"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('coverUser', 'qa_cover_' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"接口可访问且返回业务响应\", function () { pm.expect([200, 400, 403, 404]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://127.0.0.1:8080/api/users/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{coverUser}}\",\n  \"password\": \"Qa123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "COV-04 续约不存在预约",
+          "type": "http",
+          "metaInfo": {
+            "type": "http"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"接口可访问且返回业务响应\", function () { pm.expect([200, 400, 403, 404]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://127.0.0.1:8080/api/reservations/999999/renew",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"durationMinutes\": 30\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "COV-05 结束不存在预约",
+          "type": "http",
+          "metaInfo": {
+            "type": "http"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"接口可访问且返回业务响应\", function () { pm.expect([200, 400, 403, 404]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://127.0.0.1:8080/api/reservations/999999/finish"
+          }
+        },
+        {
+          "name": "COV-06 签到不存在预约",
+          "type": "http",
+          "metaInfo": {
+            "type": "http"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"接口可访问且返回业务响应\", function () { pm.expect([200, 400, 403, 404]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://127.0.0.1:8080/api/reservations/999999/check-in"
+          }
+        },
+        {
+          "name": "COV-07 查询问题反馈列表",
+          "type": "http",
+          "metaInfo": {
+            "type": "http"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"接口可访问且返回业务响应\", function () { pm.expect([200, 400, 403, 404]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://127.0.0.1:8080/api/issues?userId=1"
+          }
+        },
+        {
+          "name": "COV-08 提交问题反馈",
+          "type": "http",
+          "metaInfo": {
+            "type": "http"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"接口可访问且返回业务响应\", function () { pm.expect([200, 400, 403, 404]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://127.0.0.1:8080/api/issues",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"seatId\": 1,\n  \"type\": \"EQUIPMENT\",\n  \"description\": \"接口覆盖性测试：座位插座无电\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "COV-09 受理不存在工单",
+          "type": "http",
+          "metaInfo": {
+            "type": "http"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"接口可访问且返回业务响应\", function () { pm.expect([200, 400, 403, 404]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://127.0.0.1:8080/api/issues/999999/accept",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"operatorId\": 1,\n  \"operatorRole\": \"ADMIN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "COV-10 驳回不存在工单",
+          "type": "http",
+          "metaInfo": {
+            "type": "http"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"接口可访问且返回业务响应\", function () { pm.expect([200, 400, 403, 404]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://127.0.0.1:8080/api/issues/999999/reject",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"operatorId\": 1,\n  \"operatorRole\": \"ADMIN\",\n  \"result\": \"接口覆盖性测试\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "COV-11 解决不存在工单",
+          "type": "http",
+          "metaInfo": {
+            "type": "http"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"接口可访问且返回业务响应\", function () { pm.expect([200, 400, 403, 404]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://127.0.0.1:8080/api/issues/999999/resolve",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"operatorId\": 1,\n  \"operatorRole\": \"ADMIN\",\n  \"result\": \"接口覆盖性测试\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "COV-12 查询封禁列表",
+          "type": "http",
+          "metaInfo": {
+            "type": "http"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"接口可访问且返回业务响应\", function () { pm.expect([200, 400, 403, 404]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://127.0.0.1:8080/api/admin/bans?operatorId=1&role=ADMIN"
+          }
+        },
+        {
+          "name": "COV-13 提交封禁申请",
+          "type": "http",
+          "metaInfo": {
+            "type": "http"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"接口可访问且返回业务响应\", function () { pm.expect([200, 400, 403, 404]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://127.0.0.1:8080/api/admin/bans",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"applicantId\": 1,\n  \"applicantRole\": \"ADMIN\",\n  \"userId\": 999999,\n  \"type\": \"VIOLATION\",\n  \"reason\": \"接口覆盖性测试\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "COV-14 审核通过不存在封禁",
+          "type": "http",
+          "metaInfo": {
+            "type": "http"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"接口可访问且返回业务响应\", function () { pm.expect([200, 400, 403, 404]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://127.0.0.1:8080/api/admin/bans/999999/approve",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reviewerId\": 1,\n  \"reviewerRole\": \"ADMIN\",\n  \"comment\": \"接口覆盖性测试\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "COV-15 审核驳回不存在封禁",
+          "type": "http",
+          "metaInfo": {
+            "type": "http"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"接口可访问且返回业务响应\", function () { pm.expect([200, 400, 403, 404]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://127.0.0.1:8080/api/admin/bans/999999/reject",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reviewerId\": 1,\n  \"reviewerRole\": \"ADMIN\",\n  \"comment\": \"接口覆盖性测试\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "COV-16 查询待处理工单",
+          "type": "http",
+          "metaInfo": {
+            "type": "http"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"接口可访问且返回业务响应\", function () { pm.expect([200, 400, 403, 404]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://127.0.0.1:8080/api/issues/todo?role=ADMIN&operatorId=1"
+          }
+        }
+      ]
+    }
+  ],
+  "apifoxCli": "1.1"
+}

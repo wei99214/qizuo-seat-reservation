@@ -1,0 +1,36 @@
+{
+	"score":95.5,
+	"generateTime":"2026-12-01 09:15:05",
+	"items":{
+		"java":{
+			"weight":0.2,
+			"status":"done",
+			"score":83.0
+		},
+		"web":{
+			"weight":0.2,
+			"status":"done",
+			"score":100.0
+		},
+		"api":{
+			"weight":0.2,
+			"status":"done",
+			"score":100.0
+		},
+		"jmeter":{
+			"weight":0.2,
+			"status":"done",
+			"score":100.0
+		},
+		"manualTest":{
+			"weight":0.1,
+			"status":"done",
+			"score":94.0
+		},
+		"testReport":{
+			"weight":0.1,
+			"status":"done",
+			"score":95.0
+		}
+	}
+}

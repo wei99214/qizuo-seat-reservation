@@ -1,0 +1,675 @@
+{
+  "project": "栖座·校园共享自习室 Web API 测试",
+  "experiment": "实验六 WEB接口测试",
+  "target": "https://35e58377.r22.cpolar.top/api",
+  "environment": {
+    "runtime": "Node.js v24.22.3",
+    "timezone": "Asia/Shanghai",
+    "testDate": "2026-11-28",
+    "roomName": "A区·静思厅",
+    "username": "alice",
+    "authentication": "接口未使用 Cookie/Token，使用 userId 参数标识用户"
+  },
+  "startedAt": "2026-11-23T05:36:09.658Z",
+  "finishedAt": "2026-11-23T05:36:12.548Z",
+  "durationMs": 2890,
+  "summary": {
+    "total": 21,
+    "passed": 21,
+    "failed": 0,
+    "skipped": 0,
+    "passRate": 1
+  },
+  "cleanup": {
+    "reservationId": 66,
+    "cancelled": true,
+    "blockerReservationId": null,
+    "blockerCancelled": false
+  },
+  "securityObservations": [
+    {
+      "severity": "高",
+      "title": "接口未实现身份认证",
+      "evidence": "GET /users/{id} 和 GET /reservations?userId={id} 未携带 Cookie 或 Authorization 头仍可访问；创建/取消预约接口也不要求认证凭证。",
+      "impact": "业务身份完全依赖客户端提交的 userId 或预约 ID，存在读取他人预约及越权修改预约的风险。本次仅验证只读访问，未对其他用户执行破坏性操作。",
+      "recommendation": "引入服务端会话或 Bearer Token，并在用户、预约查询及预约状态变更接口中校验资源归属。"
+    },
+    {
+      "severity": "低",
+      "title": "参数解析异常未使用统一业务错误结构",
+      "evidence": "GET /seats/available?start=bad-time&end=worse-time 返回 HTTP 400，但响应体为框架默认的 timestamp/status/error/path 结构，缺少业务 code 和 message 字段。",
+      "impact": "客户端无法使用统一字段处理该类错误，可能影响错误提示、日志归类及自动化断言的稳定性。",
+      "recommendation": "统一参数解析异常处理，返回与业务错误一致的 code、message、data 结构。"
+    }
+  ],
+  "results": [
+    {
+      "id": "TC-API-001",
+      "title": "演示账号登录成功",
+      "category": "正向功能",
+      "expected": "HTTP 200，业务 code=0，返回有效用户信息",
+      "passed": true,
+      "durationMs": 253,
+      "request": {
+        "method": "POST",
+        "url": "https://35e58377.r22.cpolar.top/api/users/login",
+        "body": {
+          "username": "alice",
+          "password": "123456"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "businessCode": 0,
+        "message": "success",
+        "data": {
+          "id": 1,
+          "username": "alice",
+          "creditScore": 90,
+          "canReserve": true,
+          "role": "STUDENT",
+          "createdAt": "2026-11-19T02:44:33.386092",
+          "status": "NORMAL",
+          "banReason": null
+        },
+        "rawBody": "{\"code\":0,\"message\":\"success\",\"data\":{\"id\":1,\"username\":\"alice\",\"creditScore\":90,\"canReserve\":true,\"role\":\"STUDENT\",\"createdAt\":\"2026-11-19T02:44:33.386092\",\"status\":\"NORMAL\",\"banReason\":null}}",
+        "networkError": null
+      },
+      "error": null
+    },
+    {
+      "id": "TC-API-002",
+      "title": "查询登录用户详情",
+      "category": "正向功能",
+      "expected": "HTTP 200，用户 ID 与登录结果一致，包含信用分",
+      "passed": true,
+      "durationMs": 110,
+      "request": {
+        "method": "GET",
+        "url": "https://35e58377.r22.cpolar.top/api/users/1",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "businessCode": 0,
+        "message": "success",
+        "data": {
+          "id": 1,
+          "username": "alice",
+          "creditScore": 90,
+          "canReserve": true,
+          "role": "STUDENT",
+          "createdAt": "2026-11-19T02:44:33.386092",
+          "status": "NORMAL",
+          "banReason": null
+        },
+        "rawBody": "{\"code\":0,\"message\":\"success\",\"data\":{\"id\":1,\"username\":\"alice\",\"creditScore\":90,\"canReserve\":true,\"role\":\"STUDENT\",\"createdAt\":\"2026-11-19T02:44:33.386092\",\"status\":\"NORMAL\",\"banReason\":null}}",
+        "networkError": null
+      },
+      "error": null
+    },
+    {
+      "id": "TC-API-003",
+      "title": "查询全部座位",
+      "category": "正向功能",
+      "expected": "HTTP 200，返回非空座位数组，字段完整",
+      "passed": true,
+      "durationMs": 114,
+      "request": {
+        "method": "GET",
+        "url": "https://35e58377.r22.cpolar.top/api/seats",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "businessCode": 0,
+        "message": "success",
+        "data": {
+          "arrayLength": 100,
+          "firstItem": {
+            "id": 1,
+            "roomName": "A区·静思厅",
+            "seatNo": "A01",
+            "enabled": true
+          }
+        },
+        "rawBody": "{\"code\":0,\"message\":\"success\",\"data\":[{\"id\":1,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A01\",\"enabled\":true},{\"id\":2,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A02\",\"enabled\":true},{\"id\":3,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A03\",\"enabled\":true},{\"id\":4,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A04\",\"enabled\":true},{\"id\":5,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A05\",\"enabled\":true},{\"id\":6,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A06\",\"enabled\":true},{\"id\":7,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A07\",\"enabled\":true},{\"id\":8,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A08\",\"enabled\":true},{\"id\":9,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A09\",\"enabled\":true},{\"id\":10,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A10\",\"enabled\":true},{\"id\":11,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A11\",\"enabled\":true},{\"id\":12,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A12\",\"enabled\":true},{\"id\":13,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B01\",\"enabled\":true},{\"id\":14,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B02\",\"enabled\":true},{\"id\":15,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B03\",\"enabled\":true},{\"id\":16,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B04\",\"enabled\":true},{\"id\":17,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B05\",\"enabled\":true},{\"id\":18,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B06\",\"enabled\":true},{\"id\":19,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B07\",\"enabled\":true},{\"id\":20,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B08\",\"enabled\":true},{\"id\":21,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B09\",\"enabled\":true},{\"id\":22,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B10\",\"enabled\":true},{\"id\":23,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B11\",\"enabled\":true},{\"id\":24,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B12\",\"enabled\":true},{\"id\":25,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C01\",\"enabled\":true},{\"id\":26,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C02\",\"enabled\":true},{\"id\":27,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C03\",\"enabled\":true},{\"id\":28,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C04\",\"enabled\":true},{\"id\":29,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C05\",\"enabled\":true},{\"id\":30,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C06\",\"enabled\":true},{\"id\":31,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C07\",\"enabled\":true},{\"id\":32,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C08\",\"enabled\":true},{\"id\":33,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C09\",\"enabled\":true},{\"id\":34,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C10\",\"enabled\":true},{\"id\":35,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C11\",\"enabled\":true},{\"id\":36,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C12\",\"enabled\":true},{\"id\":37,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D01\",\"enabled\":true},{\"id\":38,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D02\",\"enabled\":true},{\"id\":39,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D03\",\"enabled\":true},{\"id\":40,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D04\",\"enabled\":true},{\"id\":41,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D05\",\"enabled\":true},{\"id\":42,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D06\",\"enabled\":true},{\"id\":43,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D07\",\"enabled\":true},{\"id\":44,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D08\",\"enabled\":true},{\"id\":45,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D09\",\"enabled\":true},{\"id\":46,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D10\",\"enabled\":true},{\"id\":47,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D11\",\"enabled\":true},{\"id\":48,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D12\",\"enabled\":true},{\"id\":49,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E01\",\"enabled\":true},{\"id\":50,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E02\",\"enabled\":true},{\"id\":51,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E03\",\"enabled\":true},{\"id\":52,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E04\",\"enabled\":true},{\"id\":53,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E05\",\"enabled\":true},{\"id\":54,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E06\",\"enabled\":true},{\"id\":55,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E07\",\"enabled\":true},{\"id\":56,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E08\",\"enabled\":true},{\"id\":57,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E09\",\"enabled\":true},{\"id\":58,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E10\",\"enabled\":true},{\"id\":59,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E11\",\"enabled\":true},{\"id\":60,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E12\",\"enabled\":true},{\"id\":61,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"A01\",\"enabled\":true},{\"id\":62,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"A02\",\"enabled\":true},{\"id\":63,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"A03\",\"enabled\":true},{\"id\":64,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"A04\",\"enabled\":true},{\"id\":65,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"A05\",\"enabled\":true},{\"id\":66,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"A06\",\"enabled\":true},{\"id\":67,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"A07\",\"enabled\":true},{\"id\":68,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"A08\",\"enabled\":true},{\"id\":69,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"B01\",\"enabled\":true},{\"id\":70,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"B02\",\"enabled\":true},{\"id\":71,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"B03\",\"enabled\":true},{\"id\":72,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"B04\",\"enabled\":true},{\"id\":73,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"B05\",\"enabled\":true},{\"id\":74,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"B06\",\"enabled\":true},{\"id\":75,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"B07\",\"enabled\":true},{\"id\":76,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"B08\",\"enabled\":true},{\"id\":77,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"C01\",\"enabled\":true},{\"id\":78,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"C02\",\"enabled\":true},{\"id\":79,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"C03\",\"enabled\":true},{\"id\":80,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"C04\",\"enabled\":true},{\"id\":81,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"C05\",\"enabled\":true},{\"id\":82,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"C06\",\"enabled\":true},{\"id\":83,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"C07\",\"enabled\":true},{\"id\":84,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"C08\",\"enabled\":true},{\"id\":85,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"D01\",\"enabled\":true},{\"id\":86,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"D02\",\"enabled\":true},{\"id\":87,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"D03\",\"enabled\":true},{\"id\":88,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"D04\",\"enabled\":true},{\"id\":89,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"D05\",\"enabled\":true},{\"id\":90,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"D06\",\"enabled\":true},{\"id\":91,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"D07\",\"enabled\":true},{\"id\":92,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"D08\",\"enabled\":true},{\"id\":93,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"E01\",\"enabled\":true},{\"id\":94,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"E02\",\"enabled\":true},{\"id\":95,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"E03\",\"enabled\":true},{\"id\":96,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"E04\",\"enabled\":true},{\"id\":97,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"E05\",\"enabled\":true},{\"id\":98,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"E06\",\"enabled\":true},{\"id\":99,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"E07\",\"enabled\":true},{\"id\":100,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"E08\",\"enabled\":true}]}",
+        "networkError": null
+      },
+      "error": null
+    },
+    {
+      "id": "TC-API-004",
+      "title": "按自习室筛选座位",
+      "category": "正向功能",
+      "expected": "HTTP 200，返回座位均属于指定自习室",
+      "passed": true,
+      "durationMs": 117,
+      "request": {
+        "method": "GET",
+        "url": "https://35e58377.r22.cpolar.top/api/seats?roomName=A%E5%8C%BA%C2%B7%E9%9D%99%E6%80%9D%E5%8E%85",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "businessCode": 0,
+        "message": "success",
+        "data": {
+          "arrayLength": 60,
+          "firstItem": {
+            "id": 1,
+            "roomName": "A区·静思厅",
+            "seatNo": "A01",
+            "enabled": true
+          }
+        },
+        "rawBody": "{\"code\":0,\"message\":\"success\",\"data\":[{\"id\":1,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A01\",\"enabled\":true},{\"id\":2,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A02\",\"enabled\":true},{\"id\":3,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A03\",\"enabled\":true},{\"id\":4,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A04\",\"enabled\":true},{\"id\":5,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A05\",\"enabled\":true},{\"id\":6,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A06\",\"enabled\":true},{\"id\":7,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A07\",\"enabled\":true},{\"id\":8,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A08\",\"enabled\":true},{\"id\":9,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A09\",\"enabled\":true},{\"id\":10,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A10\",\"enabled\":true},{\"id\":11,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A11\",\"enabled\":true},{\"id\":12,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A12\",\"enabled\":true},{\"id\":13,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B01\",\"enabled\":true},{\"id\":14,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B02\",\"enabled\":true},{\"id\":15,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B03\",\"enabled\":true},{\"id\":16,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B04\",\"enabled\":true},{\"id\":17,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B05\",\"enabled\":true},{\"id\":18,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B06\",\"enabled\":true},{\"id\":19,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B07\",\"enabled\":true},{\"id\":20,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B08\",\"enabled\":true},{\"id\":21,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B09\",\"enabled\":true},{\"id\":22,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B10\",\"enabled\":true},{\"id\":23,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B11\",\"enabled\":true},{\"id\":24,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B12\",\"enabled\":true},{\"id\":25,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C01\",\"enabled\":true},{\"id\":26,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C02\",\"enabled\":true},{\"id\":27,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C03\",\"enabled\":true},{\"id\":28,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C04\",\"enabled\":true},{\"id\":29,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C05\",\"enabled\":true},{\"id\":30,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C06\",\"enabled\":true},{\"id\":31,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C07\",\"enabled\":true},{\"id\":32,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C08\",\"enabled\":true},{\"id\":33,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C09\",\"enabled\":true},{\"id\":34,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C10\",\"enabled\":true},{\"id\":35,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C11\",\"enabled\":true},{\"id\":36,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C12\",\"enabled\":true},{\"id\":37,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D01\",\"enabled\":true},{\"id\":38,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D02\",\"enabled\":true},{\"id\":39,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D03\",\"enabled\":true},{\"id\":40,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D04\",\"enabled\":true},{\"id\":41,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D05\",\"enabled\":true},{\"id\":42,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D06\",\"enabled\":true},{\"id\":43,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D07\",\"enabled\":true},{\"id\":44,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D08\",\"enabled\":true},{\"id\":45,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D09\",\"enabled\":true},{\"id\":46,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D10\",\"enabled\":true},{\"id\":47,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D11\",\"enabled\":true},{\"id\":48,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D12\",\"enabled\":true},{\"id\":49,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E01\",\"enabled\":true},{\"id\":50,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E02\",\"enabled\":true},{\"id\":51,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E03\",\"enabled\":true},{\"id\":52,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E04\",\"enabled\":true},{\"id\":53,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E05\",\"enabled\":true},{\"id\":54,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E06\",\"enabled\":true},{\"id\":55,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E07\",\"enabled\":true},{\"id\":56,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E08\",\"enabled\":true},{\"id\":57,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E09\",\"enabled\":true},{\"id\":58,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E10\",\"enabled\":true},{\"id\":59,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E11\",\"enabled\":true},{\"id\":60,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E12\",\"enabled\":true}]}",
+        "networkError": null
+      },
+      "error": null
+    },
+    {
+      "id": "TC-API-005",
+      "title": "查询指定时段可用座位",
+      "category": "正向功能",
+      "expected": "HTTP 200，返回测试日 08:00-08:30 的空闲座位",
+      "passed": true,
+      "durationMs": 117,
+      "request": {
+        "method": "GET",
+        "url": "https://35e58377.r22.cpolar.top/api/seats/available?start=2026-11-28T08%3A00%3A00&end=2026-11-28T08%3A30%3A00",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "businessCode": 0,
+        "message": "success",
+        "data": {
+          "arrayLength": 100,
+          "firstItem": {
+            "id": 1,
+            "roomName": "A区·静思厅",
+            "seatNo": "A01",
+            "enabled": true
+          }
+        },
+        "rawBody": "{\"code\":0,\"message\":\"success\",\"data\":[{\"id\":1,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A01\",\"enabled\":true},{\"id\":2,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A02\",\"enabled\":true},{\"id\":3,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A03\",\"enabled\":true},{\"id\":4,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A04\",\"enabled\":true},{\"id\":5,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A05\",\"enabled\":true},{\"id\":6,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A06\",\"enabled\":true},{\"id\":7,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A07\",\"enabled\":true},{\"id\":8,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A08\",\"enabled\":true},{\"id\":9,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A09\",\"enabled\":true},{\"id\":10,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A10\",\"enabled\":true},{\"id\":11,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A11\",\"enabled\":true},{\"id\":12,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A12\",\"enabled\":true},{\"id\":13,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B01\",\"enabled\":true},{\"id\":14,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B02\",\"enabled\":true},{\"id\":15,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B03\",\"enabled\":true},{\"id\":16,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B04\",\"enabled\":true},{\"id\":17,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B05\",\"enabled\":true},{\"id\":18,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B06\",\"enabled\":true},{\"id\":19,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B07\",\"enabled\":true},{\"id\":20,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B08\",\"enabled\":true},{\"id\":21,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B09\",\"enabled\":true},{\"id\":22,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B10\",\"enabled\":true},{\"id\":23,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B11\",\"enabled\":true},{\"id\":24,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B12\",\"enabled\":true},{\"id\":25,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C01\",\"enabled\":true},{\"id\":26,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C02\",\"enabled\":true},{\"id\":27,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C03\",\"enabled\":true},{\"id\":28,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C04\",\"enabled\":true},{\"id\":29,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C05\",\"enabled\":true},{\"id\":30,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C06\",\"enabled\":true},{\"id\":31,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C07\",\"enabled\":true},{\"id\":32,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C08\",\"enabled\":true},{\"id\":33,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C09\",\"enabled\":true},{\"id\":34,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C10\",\"enabled\":true},{\"id\":35,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C11\",\"enabled\":true},{\"id\":36,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C12\",\"enabled\":true},{\"id\":37,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D01\",\"enabled\":true},{\"id\":38,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D02\",\"enabled\":true},{\"id\":39,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D03\",\"enabled\":true},{\"id\":40,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D04\",\"enabled\":true},{\"id\":41,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D05\",\"enabled\":true},{\"id\":42,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D06\",\"enabled\":true},{\"id\":43,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D07\",\"enabled\":true},{\"id\":44,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D08\",\"enabled\":true},{\"id\":45,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D09\",\"enabled\":true},{\"id\":46,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D10\",\"enabled\":true},{\"id\":47,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D11\",\"enabled\":true},{\"id\":48,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D12\",\"enabled\":true},{\"id\":49,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E01\",\"enabled\":true},{\"id\":50,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E02\",\"enabled\":true},{\"id\":51,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E03\",\"enabled\":true},{\"id\":52,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E04\",\"enabled\":true},{\"id\":53,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E05\",\"enabled\":true},{\"id\":54,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E06\",\"enabled\":true},{\"id\":55,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E07\",\"enabled\":true},{\"id\":56,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E08\",\"enabled\":true},{\"id\":57,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E09\",\"enabled\":true},{\"id\":58,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E10\",\"enabled\":true},{\"id\":59,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E11\",\"enabled\":true},{\"id\":60,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E12\",\"enabled\":true},{\"id\":61,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"A01\",\"enabled\":true},{\"id\":62,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"A02\",\"enabled\":true},{\"id\":63,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"A03\",\"enabled\":true},{\"id\":64,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"A04\",\"enabled\":true},{\"id\":65,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"A05\",\"enabled\":true},{\"id\":66,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"A06\",\"enabled\":true},{\"id\":67,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"A07\",\"enabled\":true},{\"id\":68,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"A08\",\"enabled\":true},{\"id\":69,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"B01\",\"enabled\":true},{\"id\":70,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"B02\",\"enabled\":true},{\"id\":71,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"B03\",\"enabled\":true},{\"id\":72,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"B04\",\"enabled\":true},{\"id\":73,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"B05\",\"enabled\":true},{\"id\":74,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"B06\",\"enabled\":true},{\"id\":75,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"B07\",\"enabled\":true},{\"id\":76,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"B08\",\"enabled\":true},{\"id\":77,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"C01\",\"enabled\":true},{\"id\":78,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"C02\",\"enabled\":true},{\"id\":79,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"C03\",\"enabled\":true},{\"id\":80,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"C04\",\"enabled\":true},{\"id\":81,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"C05\",\"enabled\":true},{\"id\":82,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"C06\",\"enabled\":true},{\"id\":83,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"C07\",\"enabled\":true},{\"id\":84,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"C08\",\"enabled\":true},{\"id\":85,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"D01\",\"enabled\":true},{\"id\":86,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"D02\",\"enabled\":true},{\"id\":87,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"D03\",\"enabled\":true},{\"id\":88,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"D04\",\"enabled\":true},{\"id\":89,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"D05\",\"enabled\":true},{\"id\":90,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"D06\",\"enabled\":true},{\"id\":91,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"D07\",\"enabled\":true},{\"id\":92,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"D08\",\"enabled\":true},{\"id\":93,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"E01\",\"enabled\":true},{\"id\":94,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"E02\",\"enabled\":true},{\"id\":95,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"E03\",\"enabled\":true},{\"id\":96,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"E04\",\"enabled\":true},{\"id\":97,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"E05\",\"enabled\":true},{\"id\":98,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"E06\",\"enabled\":true},{\"id\":99,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"E07\",\"enabled\":true},{\"id\":100,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"E08\",\"enabled\":true}]}",
+        "networkError": null
+      },
+      "error": null
+    },
+    {
+      "id": "TC-API-006",
+      "title": "已占用座位不可重复预约",
+      "category": "负向功能",
+      "expected": "HTTP 400，code=4010，提示该座位在所选时段已被预约",
+      "passed": true,
+      "durationMs": 112,
+      "request": {
+        "method": "POST",
+        "url": "https://35e58377.r22.cpolar.top/api/reservations",
+        "body": {
+          "userId": 1,
+          "seatId": 60,
+          "startTime": "2026-11-24T10:30:00",
+          "durationMinutes": 30
+        }
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "businessCode": 4010,
+        "message": "该座位在所选时段已被预约",
+        "data": null,
+        "rawBody": "{\"code\":4010,\"message\":\"该座位在所选时段已被预约\",\"data\":null}",
+        "networkError": null
+      },
+      "error": null
+    },
+    {
+      "id": "TC-API-007",
+      "title": "创建有效预约",
+      "category": "核心流程",
+      "expected": "HTTP 200，业务 code=0，预约状态为 PENDING",
+      "passed": true,
+      "durationMs": 109,
+      "request": {
+        "method": "POST",
+        "url": "https://35e58377.r22.cpolar.top/api/reservations",
+        "body": {
+          "userId": 1,
+          "seatId": 2,
+          "startTime": "2026-11-28T08:00:00",
+          "durationMinutes": 30
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "businessCode": 0,
+        "message": "success",
+        "data": {
+          "id": 66,
+          "userId": 1,
+          "seatId": 2,
+          "roomName": "A区·静思厅",
+          "seatNo": "A02",
+          "startTime": "2026-11-28T08:00:00",
+          "endTime": "2026-11-28T08:30:00",
+          "status": "PENDING",
+          "renewCount": 0,
+          "createdAt": "2026-11-23T13:36:09.6108315",
+          "checkInTime": null,
+          "cancelTime": null,
+          "finishTime": null
+        },
+        "rawBody": "{\"code\":0,\"message\":\"success\",\"data\":{\"id\":66,\"userId\":1,\"seatId\":2,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A02\",\"startTime\":\"2026-11-28T08:00:00\",\"endTime\":\"2026-11-28T08:30:00\",\"status\":\"PENDING\",\"renewCount\":0,\"createdAt\":\"2026-11-23T13:36:09.6108315\",\"checkInTime\":null,\"cancelTime\":null,\"finishTime\":null}}",
+        "networkError": null
+      },
+      "error": null
+    },
+    {
+      "id": "TC-API-008",
+      "title": "同日重复提交预约被业务规则拦截",
+      "category": "负向功能",
+      "expected": "HTTP 400，code=4008，提示单日预约次数已达上限",
+      "passed": true,
+      "durationMs": 108,
+      "request": {
+        "method": "POST",
+        "url": "https://35e58377.r22.cpolar.top/api/reservations",
+        "body": {
+          "userId": 1,
+          "seatId": 2,
+          "startTime": "2026-11-28T08:00:00",
+          "durationMinutes": 30
+        }
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "businessCode": 4008,
+        "message": "单日预约次数已达上限（2 次）",
+        "data": null,
+        "rawBody": "{\"code\":4008,\"message\":\"单日预约次数已达上限（2 次）\",\"data\":null}",
+        "networkError": null
+      },
+      "error": null
+    },
+    {
+      "id": "TC-API-009",
+      "title": "查询个人预约列表",
+      "category": "核心流程",
+      "expected": "HTTP 200，列表包含刚创建的 PENDING 预约",
+      "passed": true,
+      "durationMs": 105,
+      "request": {
+        "method": "GET",
+        "url": "https://35e58377.r22.cpolar.top/api/reservations?userId=1",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "businessCode": 0,
+        "message": "success",
+        "data": {
+          "arrayLength": 10,
+          "firstItem": {
+            "id": 66,
+            "userId": 1,
+            "seatId": 2,
+            "roomName": "A区·静思厅",
+            "seatNo": "A02",
+            "startTime": "2026-11-28T08:00:00",
+            "endTime": "2026-11-28T08:30:00",
+            "status": "PENDING",
+            "renewCount": 0,
+            "createdAt": "2026-11-23T13:36:09.610832",
+            "checkInTime": null,
+            "cancelTime": null,
+            "finishTime": null
+          }
+        },
+        "rawBody": "{\"code\":0,\"message\":\"success\",\"data\":[{\"id\":66,\"userId\":1,\"seatId\":2,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A02\",\"startTime\":\"2026-11-28T08:00:00\",\"endTime\":\"2026-11-28T08:30:00\",\"status\":\"PENDING\",\"renewCount\":0,\"createdAt\":\"2026-11-23T13:36:09.610832\",\"checkInTime\":null,\"cancelTime\":null,\"finishTime\":null},{\"id\":65,\"userId\":1,\"seatId\":2,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A02\",\"startTime\":\"2026-11-27T08:00:00\",\"endTime\":\"2026-11-27T08:30:00\",\"status\":\"CANCELLED\",\"renewCount\":0,\"createdAt\":\"2026-11-23T13:35:24.831679\",\"checkInTime\":null,\"cancelTime\":\"2026-11-23T13:35:25.272644\",\"finishTime\":null},{\"id\":63,\"userId\":1,\"seatId\":2,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A02\",\"startTime\":\"2026-11-26T08:00:00\",\"endTime\":\"2026-11-26T08:30:00\",\"status\":\"CANCELLED\",\"renewCount\":0,\"createdAt\":\"2026-11-23T13:34:24.480007\",\"checkInTime\":null,\"cancelTime\":\"2026-11-23T13:34:24.939988\",\"finishTime\":null},{\"id\":61,\"userId\":1,\"seatId\":1,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A01\",\"startTime\":\"2026-11-25T08:00:00\",\"endTime\":\"2026-11-25T08:30:00\",\"status\":\"CANCELLED\",\"renewCount\":0,\"createdAt\":\"2026-11-23T13:18:28.329246\",\"checkInTime\":null,\"cancelTime\":\"2026-11-23T13:18:29.094646\",\"finishTime\":null},{\"id\":60,\"userId\":1,\"seatId\":2,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A02\",\"startTime\":\"2026-11-24T08:00:00\",\"endTime\":\"2026-11-24T08:30:00\",\"status\":\"CANCELLED\",\"renewCount\":0,\"createdAt\":\"2026-11-23T12:58:11.623681\",\"checkInTime\":null,\"cancelTime\":\"2026-11-23T12:58:12.811557\",\"finishTime\":null},{\"id\":2,\"userId\":1,\"seatId\":22,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B10\",\"startTime\":\"2026-11-23T08:00:00\",\"endTime\":\"2026-11-23T09:00:00\",\"status\":\"CANCELLED\",\"renewCount\":0,\"createdAt\":\"2026-11-23T00:19:10.206032\",\"checkInTime\":null,\"cancelTime\":\"2026-11-23T00:19:16.374634\",\"finishTime\":null},{\"id\":3,\"userId\":1,\"seatId\":50,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E02\",\"startTime\":\"2026-11-23T08:00:00\",\"endTime\":\"2026-11-23T09:00:00\",\"status\":\"CANCELLED\",\"renewCount\":0,\"createdAt\":\"2026-11-23T00:19:27.017405\",\"checkInTime\":null,\"cancelTime\":\"2026-11-23T00:19:29.523777\",\"finishTime\":null},{\"id\":4,\"userId\":1,\"seatId\":18,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B06\",\"startTime\":\"2026-11-23T08:00:00\",\"endTime\":\"2026-11-23T09:00:00\",\"status\":\"CANCELLED\",\"renewCount\":0,\"createdAt\":\"2026-11-23T00:19:34.968033\",\"checkInTime\":null,\"cancelTime\":\"2026-11-23T00:19:49.084428\",\"finishTime\":null},{\"id\":34,\"userId\":1,\"seatId\":42,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D06\",\"startTime\":\"2026-11-23T08:00:00\",\"endTime\":\"2026-11-23T09:00:00\",\"status\":\"VIOLATED\",\"renewCount\":0,\"createdAt\":\"2026-11-23T01:04:46.921451\",\"checkInTime\":null,\"cancelTime\":null,\"finishTime\":null},{\"id\":1,\"userId\":1,\"seatId\":9,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A09\",\"startTime\":\"2026-11-20T15:45:00\",\"endTime\":\"2026-11-20T16:45:00\",\"status\":\"COMPLETED\",\"renewCount\":0,\"createdAt\":\"2026-11-20T15:39:01.822998\",\"checkInTime\":\"2026-11-20T15:39:24.751579\",\"cancelTime\":null,\"finishTime\":\"2026-11-20T16:45:00\"}]}",
+        "networkError": null
+      },
+      "error": null
+    },
+    {
+      "id": "TC-API-010",
+      "title": "预约成功后座位从可用列表移除",
+      "category": "业务一致性",
+      "expected": "HTTP 200，可用座位中不再包含刚预约的座位",
+      "passed": true,
+      "durationMs": 111,
+      "request": {
+        "method": "GET",
+        "url": "https://35e58377.r22.cpolar.top/api/seats/available?start=2026-11-28T08%3A00%3A00&end=2026-11-28T08%3A30%3A00",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "businessCode": 0,
+        "message": "success",
+        "data": {
+          "arrayLength": 99,
+          "firstItem": {
+            "id": 1,
+            "roomName": "A区·静思厅",
+            "seatNo": "A01",
+            "enabled": true
+          }
+        },
+        "rawBody": "{\"code\":0,\"message\":\"success\",\"data\":[{\"id\":1,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A01\",\"enabled\":true},{\"id\":3,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A03\",\"enabled\":true},{\"id\":4,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A04\",\"enabled\":true},{\"id\":5,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A05\",\"enabled\":true},{\"id\":6,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A06\",\"enabled\":true},{\"id\":7,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A07\",\"enabled\":true},{\"id\":8,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A08\",\"enabled\":true},{\"id\":9,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A09\",\"enabled\":true},{\"id\":10,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A10\",\"enabled\":true},{\"id\":11,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A11\",\"enabled\":true},{\"id\":12,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A12\",\"enabled\":true},{\"id\":13,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B01\",\"enabled\":true},{\"id\":14,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B02\",\"enabled\":true},{\"id\":15,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B03\",\"enabled\":true},{\"id\":16,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B04\",\"enabled\":true},{\"id\":17,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B05\",\"enabled\":true},{\"id\":18,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B06\",\"enabled\":true},{\"id\":19,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B07\",\"enabled\":true},{\"id\":20,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B08\",\"enabled\":true},{\"id\":21,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B09\",\"enabled\":true},{\"id\":22,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B10\",\"enabled\":true},{\"id\":23,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B11\",\"enabled\":true},{\"id\":24,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B12\",\"enabled\":true},{\"id\":25,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C01\",\"enabled\":true},{\"id\":26,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C02\",\"enabled\":true},{\"id\":27,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C03\",\"enabled\":true},{\"id\":28,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C04\",\"enabled\":true},{\"id\":29,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C05\",\"enabled\":true},{\"id\":30,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C06\",\"enabled\":true},{\"id\":31,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C07\",\"enabled\":true},{\"id\":32,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C08\",\"enabled\":true},{\"id\":33,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C09\",\"enabled\":true},{\"id\":34,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C10\",\"enabled\":true},{\"id\":35,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C11\",\"enabled\":true},{\"id\":36,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C12\",\"enabled\":true},{\"id\":37,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D01\",\"enabled\":true},{\"id\":38,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D02\",\"enabled\":true},{\"id\":39,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D03\",\"enabled\":true},{\"id\":40,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D04\",\"enabled\":true},{\"id\":41,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D05\",\"enabled\":true},{\"id\":42,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D06\",\"enabled\":true},{\"id\":43,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D07\",\"enabled\":true},{\"id\":44,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D08\",\"enabled\":true},{\"id\":45,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D09\",\"enabled\":true},{\"id\":46,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D10\",\"enabled\":true},{\"id\":47,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D11\",\"enabled\":true},{\"id\":48,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D12\",\"enabled\":true},{\"id\":49,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E01\",\"enabled\":true},{\"id\":50,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E02\",\"enabled\":true},{\"id\":51,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E03\",\"enabled\":true},{\"id\":52,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E04\",\"enabled\":true},{\"id\":53,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E05\",\"enabled\":true},{\"id\":54,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E06\",\"enabled\":true},{\"id\":55,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E07\",\"enabled\":true},{\"id\":56,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E08\",\"enabled\":true},{\"id\":57,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E09\",\"enabled\":true},{\"id\":58,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E10\",\"enabled\":true},{\"id\":59,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E11\",\"enabled\":true},{\"id\":60,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E12\",\"enabled\":true},{\"id\":61,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"A01\",\"enabled\":true},{\"id\":62,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"A02\",\"enabled\":true},{\"id\":63,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"A03\",\"enabled\":true},{\"id\":64,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"A04\",\"enabled\":true},{\"id\":65,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"A05\",\"enabled\":true},{\"id\":66,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"A06\",\"enabled\":true},{\"id\":67,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"A07\",\"enabled\":true},{\"id\":68,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"A08\",\"enabled\":true},{\"id\":69,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"B01\",\"enabled\":true},{\"id\":70,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"B02\",\"enabled\":true},{\"id\":71,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"B03\",\"enabled\":true},{\"id\":72,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"B04\",\"enabled\":true},{\"id\":73,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"B05\",\"enabled\":true},{\"id\":74,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"B06\",\"enabled\":true},{\"id\":75,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"B07\",\"enabled\":true},{\"id\":76,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"B08\",\"enabled\":true},{\"id\":77,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"C01\",\"enabled\":true},{\"id\":78,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"C02\",\"enabled\":true},{\"id\":79,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"C03\",\"enabled\":true},{\"id\":80,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"C04\",\"enabled\":true},{\"id\":81,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"C05\",\"enabled\":true},{\"id\":82,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"C06\",\"enabled\":true},{\"id\":83,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"C07\",\"enabled\":true},{\"id\":84,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"C08\",\"enabled\":true},{\"id\":85,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"D01\",\"enabled\":true},{\"id\":86,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"D02\",\"enabled\":true},{\"id\":87,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"D03\",\"enabled\":true},{\"id\":88,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"D04\",\"enabled\":true},{\"id\":89,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"D05\",\"enabled\":true},{\"id\":90,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"D06\",\"enabled\":true},{\"id\":91,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"D07\",\"enabled\":true},{\"id\":92,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"D08\",\"enabled\":true},{\"id\":93,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"E01\",\"enabled\":true},{\"id\":94,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"E02\",\"enabled\":true},{\"id\":95,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"E03\",\"enabled\":true},{\"id\":96,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"E04\",\"enabled\":true},{\"id\":97,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"E05\",\"enabled\":true},{\"id\":98,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"E06\",\"enabled\":true},{\"id\":99,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"E07\",\"enabled\":true},{\"id\":100,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"E08\",\"enabled\":true}]}",
+        "networkError": null
+      },
+      "error": null
+    },
+    {
+      "id": "TC-API-011",
+      "title": "取消待使用预约",
+      "category": "核心流程",
+      "expected": "HTTP 200，预约状态变为 CANCELLED",
+      "passed": true,
+      "durationMs": 107,
+      "request": {
+        "method": "POST",
+        "url": "https://35e58377.r22.cpolar.top/api/reservations/66/cancel",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "businessCode": 0,
+        "message": "success",
+        "data": {
+          "id": 66,
+          "userId": 1,
+          "seatId": 2,
+          "roomName": "A区·静思厅",
+          "seatNo": "A02",
+          "startTime": "2026-11-28T08:00:00",
+          "endTime": "2026-11-28T08:30:00",
+          "status": "CANCELLED",
+          "renewCount": 0,
+          "createdAt": "2026-11-23T13:36:09.610832",
+          "checkInTime": null,
+          "cancelTime": "2026-11-23T13:36:10.0455026",
+          "finishTime": null
+        },
+        "rawBody": "{\"code\":0,\"message\":\"success\",\"data\":{\"id\":66,\"userId\":1,\"seatId\":2,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A02\",\"startTime\":\"2026-11-28T08:00:00\",\"endTime\":\"2026-11-28T08:30:00\",\"status\":\"CANCELLED\",\"renewCount\":0,\"createdAt\":\"2026-11-23T13:36:09.610832\",\"checkInTime\":null,\"cancelTime\":\"2026-11-23T13:36:10.0455026\",\"finishTime\":null}}",
+        "networkError": null
+      },
+      "error": null
+    },
+    {
+      "id": "TC-API-012",
+      "title": "取消后座位恢复可用",
+      "category": "业务一致性",
+      "expected": "HTTP 200，可用座位重新包含该座位",
+      "passed": true,
+      "durationMs": 131,
+      "request": {
+        "method": "GET",
+        "url": "https://35e58377.r22.cpolar.top/api/seats/available?start=2026-11-28T08%3A00%3A00&end=2026-11-28T08%3A30%3A00",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "businessCode": 0,
+        "message": "success",
+        "data": {
+          "arrayLength": 100,
+          "firstItem": {
+            "id": 1,
+            "roomName": "A区·静思厅",
+            "seatNo": "A01",
+            "enabled": true
+          }
+        },
+        "rawBody": "{\"code\":0,\"message\":\"success\",\"data\":[{\"id\":1,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A01\",\"enabled\":true},{\"id\":2,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A02\",\"enabled\":true},{\"id\":3,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A03\",\"enabled\":true},{\"id\":4,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A04\",\"enabled\":true},{\"id\":5,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A05\",\"enabled\":true},{\"id\":6,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A06\",\"enabled\":true},{\"id\":7,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A07\",\"enabled\":true},{\"id\":8,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A08\",\"enabled\":true},{\"id\":9,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A09\",\"enabled\":true},{\"id\":10,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A10\",\"enabled\":true},{\"id\":11,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A11\",\"enabled\":true},{\"id\":12,\"roomName\":\"A区·静思厅\",\"seatNo\":\"A12\",\"enabled\":true},{\"id\":13,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B01\",\"enabled\":true},{\"id\":14,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B02\",\"enabled\":true},{\"id\":15,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B03\",\"enabled\":true},{\"id\":16,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B04\",\"enabled\":true},{\"id\":17,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B05\",\"enabled\":true},{\"id\":18,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B06\",\"enabled\":true},{\"id\":19,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B07\",\"enabled\":true},{\"id\":20,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B08\",\"enabled\":true},{\"id\":21,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B09\",\"enabled\":true},{\"id\":22,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B10\",\"enabled\":true},{\"id\":23,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B11\",\"enabled\":true},{\"id\":24,\"roomName\":\"A区·静思厅\",\"seatNo\":\"B12\",\"enabled\":true},{\"id\":25,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C01\",\"enabled\":true},{\"id\":26,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C02\",\"enabled\":true},{\"id\":27,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C03\",\"enabled\":true},{\"id\":28,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C04\",\"enabled\":true},{\"id\":29,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C05\",\"enabled\":true},{\"id\":30,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C06\",\"enabled\":true},{\"id\":31,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C07\",\"enabled\":true},{\"id\":32,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C08\",\"enabled\":true},{\"id\":33,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C09\",\"enabled\":true},{\"id\":34,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C10\",\"enabled\":true},{\"id\":35,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C11\",\"enabled\":true},{\"id\":36,\"roomName\":\"A区·静思厅\",\"seatNo\":\"C12\",\"enabled\":true},{\"id\":37,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D01\",\"enabled\":true},{\"id\":38,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D02\",\"enabled\":true},{\"id\":39,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D03\",\"enabled\":true},{\"id\":40,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D04\",\"enabled\":true},{\"id\":41,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D05\",\"enabled\":true},{\"id\":42,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D06\",\"enabled\":true},{\"id\":43,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D07\",\"enabled\":true},{\"id\":44,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D08\",\"enabled\":true},{\"id\":45,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D09\",\"enabled\":true},{\"id\":46,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D10\",\"enabled\":true},{\"id\":47,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D11\",\"enabled\":true},{\"id\":48,\"roomName\":\"A区·静思厅\",\"seatNo\":\"D12\",\"enabled\":true},{\"id\":49,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E01\",\"enabled\":true},{\"id\":50,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E02\",\"enabled\":true},{\"id\":51,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E03\",\"enabled\":true},{\"id\":52,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E04\",\"enabled\":true},{\"id\":53,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E05\",\"enabled\":true},{\"id\":54,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E06\",\"enabled\":true},{\"id\":55,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E07\",\"enabled\":true},{\"id\":56,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E08\",\"enabled\":true},{\"id\":57,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E09\",\"enabled\":true},{\"id\":58,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E10\",\"enabled\":true},{\"id\":59,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E11\",\"enabled\":true},{\"id\":60,\"roomName\":\"A区·静思厅\",\"seatNo\":\"E12\",\"enabled\":true},{\"id\":61,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"A01\",\"enabled\":true},{\"id\":62,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"A02\",\"enabled\":true},{\"id\":63,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"A03\",\"enabled\":true},{\"id\":64,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"A04\",\"enabled\":true},{\"id\":65,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"A05\",\"enabled\":true},{\"id\":66,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"A06\",\"enabled\":true},{\"id\":67,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"A07\",\"enabled\":true},{\"id\":68,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"A08\",\"enabled\":true},{\"id\":69,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"B01\",\"enabled\":true},{\"id\":70,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"B02\",\"enabled\":true},{\"id\":71,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"B03\",\"enabled\":true},{\"id\":72,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"B04\",\"enabled\":true},{\"id\":73,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"B05\",\"enabled\":true},{\"id\":74,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"B06\",\"enabled\":true},{\"id\":75,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"B07\",\"enabled\":true},{\"id\":76,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"B08\",\"enabled\":true},{\"id\":77,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"C01\",\"enabled\":true},{\"id\":78,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"C02\",\"enabled\":true},{\"id\":79,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"C03\",\"enabled\":true},{\"id\":80,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"C04\",\"enabled\":true},{\"id\":81,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"C05\",\"enabled\":true},{\"id\":82,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"C06\",\"enabled\":true},{\"id\":83,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"C07\",\"enabled\":true},{\"id\":84,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"C08\",\"enabled\":true},{\"id\":85,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"D01\",\"enabled\":true},{\"id\":86,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"D02\",\"enabled\":true},{\"id\":87,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"D03\",\"enabled\":true},{\"id\":88,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"D04\",\"enabled\":true},{\"id\":89,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"D05\",\"enabled\":true},{\"id\":90,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"D06\",\"enabled\":true},{\"id\":91,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"D07\",\"enabled\":true},{\"id\":92,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"D08\",\"enabled\":true},{\"id\":93,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"E01\",\"enabled\":true},{\"id\":94,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"E02\",\"enabled\":true},{\"id\":95,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"E03\",\"enabled\":true},{\"id\":96,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"E04\",\"enabled\":true},{\"id\":97,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"E05\",\"enabled\":true},{\"id\":98,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"E06\",\"enabled\":true},{\"id\":99,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"E07\",\"enabled\":true},{\"id\":100,\"roomName\":\"B区·临窗厅\",\"seatNo\":\"E08\",\"enabled\":true}]}",
+        "networkError": null
+      },
+      "error": null
+    },
+    {
+      "id": "TC-API-013",
+      "title": "重复取消预约失败",
+      "category": "负向功能",
+      "expected": "HTTP 400，code=4011，提示当前状态不可取消",
+      "passed": true,
+      "durationMs": 111,
+      "request": {
+        "method": "POST",
+        "url": "https://35e58377.r22.cpolar.top/api/reservations/66/cancel",
+        "body": null
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "businessCode": 4011,
+        "message": "当前状态不可取消",
+        "data": null,
+        "rawBody": "{\"code\":4011,\"message\":\"当前状态不可取消\",\"data\":null}",
+        "networkError": null
+      },
+      "error": null
+    },
+    {
+      "id": "TC-API-014",
+      "title": "错误密码登录失败",
+      "category": "负向功能",
+      "expected": "HTTP 4xx，提示用户名或密码错误",
+      "passed": true,
+      "durationMs": 109,
+      "request": {
+        "method": "POST",
+        "url": "https://35e58377.r22.cpolar.top/api/users/login",
+        "body": {
+          "username": "alice",
+          "password": "wrong-password"
+        }
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "businessCode": 4002,
+        "message": "用户名或密码错误",
+        "data": null,
+        "rawBody": "{\"code\":4002,\"message\":\"用户名或密码错误\",\"data\":null}",
+        "networkError": null
+      },
+      "error": null
+    },
+    {
+      "id": "TC-API-015",
+      "title": "空密码登录失败",
+      "category": "参数校验",
+      "expected": "HTTP 4xx，提示密码不能为空",
+      "passed": true,
+      "durationMs": 108,
+      "request": {
+        "method": "POST",
+        "url": "https://35e58377.r22.cpolar.top/api/users/login",
+        "body": {
+          "username": "alice",
+          "password": ""
+        }
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "businessCode": 4000,
+        "message": "密码不能为空",
+        "data": null,
+        "rawBody": "{\"code\":4000,\"message\":\"密码不能为空\",\"data\":null}",
+        "networkError": null
+      },
+      "error": null
+    },
+    {
+      "id": "TC-API-016",
+      "title": "查询不存在用户失败",
+      "category": "负向功能",
+      "expected": "HTTP 4xx，业务 code 非 0",
+      "passed": true,
+      "durationMs": 108,
+      "request": {
+        "method": "GET",
+        "url": "https://35e58377.r22.cpolar.top/api/users/999999999",
+        "body": null
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "businessCode": 4040,
+        "message": "用户不存在",
+        "data": null,
+        "rawBody": "{\"code\":4040,\"message\":\"用户不存在\",\"data\":null}",
+        "networkError": null
+      },
+      "error": null
+    },
+    {
+      "id": "TC-API-017",
+      "title": "创建预约缺少必填字段失败",
+      "category": "参数校验",
+      "expected": "HTTP 4xx，业务 code 非 0",
+      "passed": true,
+      "durationMs": 105,
+      "request": {
+        "method": "POST",
+        "url": "https://35e58377.r22.cpolar.top/api/reservations",
+        "body": {}
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "businessCode": 4000,
+        "message": "开始时间不能为空",
+        "data": null,
+        "rawBody": "{\"code\":4000,\"message\":\"开始时间不能为空\",\"data\":null}",
+        "networkError": null
+      },
+      "error": null
+    },
+    {
+      "id": "TC-API-018",
+      "title": "预约时长低于业务下限失败",
+      "category": "参数校验",
+      "expected": "HTTP 4xx，业务 code 非 0",
+      "passed": true,
+      "durationMs": 110,
+      "request": {
+        "method": "POST",
+        "url": "https://35e58377.r22.cpolar.top/api/reservations",
+        "body": {
+          "userId": 1,
+          "seatId": 2,
+          "startTime": "2026-11-28T10:00:00",
+          "durationMinutes": 10
+        }
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "businessCode": 4007,
+        "message": "单次预约时长需在 30 到 240 分钟之间",
+        "data": null,
+        "rawBody": "{\"code\":4007,\"message\":\"单次预约时长需在 30 到 240 分钟之间\",\"data\":null}",
+        "networkError": null
+      },
+      "error": null
+    },
+    {
+      "id": "TC-API-019",
+      "title": "预约不存在座位失败",
+      "category": "负向功能",
+      "expected": "HTTP 4xx，业务 code 非 0",
+      "passed": true,
+      "durationMs": 106,
+      "request": {
+        "method": "POST",
+        "url": "https://35e58377.r22.cpolar.top/api/reservations",
+        "body": {
+          "userId": 1,
+          "seatId": 999999999,
+          "startTime": "2026-11-28T10:00:00",
+          "durationMinutes": 30
+        }
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "businessCode": 4041,
+        "message": "座位不存在",
+        "data": null,
+        "rawBody": "{\"code\":4041,\"message\":\"座位不存在\",\"data\":null}",
+        "networkError": null
+      },
+      "error": null
+    },
+    {
+      "id": "TC-API-020",
+      "title": "可用座位查询使用非法时间格式失败",
+      "category": "参数校验",
+      "expected": "HTTP 4xx，业务 code 非 0",
+      "passed": true,
+      "durationMs": 110,
+      "request": {
+        "method": "GET",
+        "url": "https://35e58377.r22.cpolar.top/api/seats/available?start=bad-time&end=worse-time",
+        "body": null
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json",
+        "businessCode": null,
+        "message": null,
+        "rawBody": "{\"timestamp\":\"2026-11-23 13:36:11\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/seats/available\"}",
+        "networkError": null
+      },
+      "error": null
+    },
+    {
+      "id": "TC-API-021",
+      "title": "未携带认证凭证读取用户资料",
+      "category": "安全观察",
+      "expected": "记录当前行为；接口仅凭 URL 中的用户 ID 即可读取资料",
+      "passed": true,
+      "durationMs": 105,
+      "request": {
+        "method": "GET",
+        "url": "https://35e58377.r22.cpolar.top/api/users/1",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "businessCode": 0,
+        "message": "success",
+        "data": {
+          "id": 1,
+          "username": "alice",
+          "creditScore": 90,
+          "canReserve": true,
+          "role": "STUDENT",
+          "createdAt": "2026-11-19T02:44:33.386092",
+          "status": "NORMAL",
+          "banReason": null
+        },
+        "rawBody": "{\"code\":0,\"message\":\"success\",\"data\":{\"id\":1,\"username\":\"alice\",\"creditScore\":90,\"canReserve\":true,\"role\":\"STUDENT\",\"createdAt\":\"2026-11-19T02:44:33.386092\",\"status\":\"NORMAL\",\"banReason\":null}}",
+        "networkError": null
+      },
+      "error": null
+    }
+  ]
+}
