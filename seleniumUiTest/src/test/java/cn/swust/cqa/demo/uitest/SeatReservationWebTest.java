@@ -37,6 +37,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * 栖座校园共享自习室 Web 自动化测试。
@@ -221,7 +222,10 @@ class SeatReservationWebTest {
     @Test
     @DisplayName("用户应能在我的预约中签到")
     void shouldCheckInReservation() throws Exception {
-        String startTime = LocalDateTime.now().plusMinutes(1).format(TIME_FORMATTER);
+        LocalDateTime start = LocalDateTime.now().plusMinutes(1);
+        assumeTrue(isWithinOpenHours(start, 60),
+                "当前时间不在开放时段（08:00–22:00）内，跳过签到用例");
+        String startTime = start.format(TIME_FORMATTER);
         int reservationId = createReservationForTest(startTime, 60);
 
         loginToSystem();
@@ -238,7 +242,7 @@ class SeatReservationWebTest {
     @Test
     @DisplayName("用户应能取消未开始的预约")
     void shouldCancelReservation() throws Exception {
-        String startTime = LocalDateTime.now().plusMinutes(30).format(TIME_FORMATTER);
+        String startTime = nextReservationStartTime(30);
         int reservationId = createReservationForTest(startTime, 60);
 
         loginToSystem();
@@ -378,6 +382,27 @@ class SeatReservationWebTest {
         }
         fail("当前时段没有可预约座位");
         return null;
+    }
+
+    /** 预约开放时段为 08:00–22:00，判断 [start, start+duration] 是否完全落在该时段内。 */
+    private static boolean isWithinOpenHours(LocalDateTime start, int durationMinutes) {
+        LocalDateTime end = start.plusMinutes(durationMinutes);
+        LocalDateTime open = start.toLocalDate().atTime(8, 0);
+        LocalDateTime close = start.toLocalDate().atTime(22, 0);
+        return !start.isBefore(open) && !end.isAfter(close);
+    }
+
+    /** 返回一个落在开放时段内、且为未来时间的预约开始时间（用于不依赖签到窗口的用例）。 */
+    private static String nextReservationStartTime(int plusMinutes) {
+        LocalDateTime candidate = LocalDateTime.now().plusMinutes(plusMinutes);
+        if (isWithinOpenHours(candidate, 60)) {
+            return candidate.format(TIME_FORMATTER);
+        }
+        LocalDateTime nine = LocalDateTime.now().withHour(9).withMinute(0).withSecond(0).withNano(0);
+        if (nine.isBefore(LocalDateTime.now())) {
+            nine = nine.plusDays(1);
+        }
+        return nine.format(TIME_FORMATTER);
     }
 
     private int createReservationForTest(String startTime, int durationMinutes) throws Exception {
